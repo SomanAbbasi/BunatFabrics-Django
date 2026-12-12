@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Bunat Fabrics{% endblock %}
+{% block content %}
+<section class="panel narrow">
+    <h1>{{ title }}</h1>
+    <p>Use <strong>{{ email }}</strong> as your sign-in email.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="button">Confirm email</button>
+    </form>
+</section>
+{% endblock %}

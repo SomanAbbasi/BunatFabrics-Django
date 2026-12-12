@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="same-origin">
+    <title>{% block title %}Bunat Fabrics{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container nav" aria-label="Main">
+            <a class="brand" href="/">Bunat Fabrics</a>
+            <div class="nav-links">
+                {% block shop_links %}{% endblock %}
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}">Settings</a>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button class="link-button">Sign out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Sign in</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main class="container content">
+        {% for message in messages %}
+            <div class="notice {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+from django import forms
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+
+from .models import User
+
+
+class LoginForm(AuthenticationForm):
+    username = forms.EmailField(label="Email", max_length=254)
+
+
+def available_email(email, user=None):
+    accounts = User.objects.filter(email__iexact=email)
+    if user is not None:
+        accounts = accounts.exclude(pk=user.pk)
+    if accounts.exists():
+        raise forms.ValidationError("An account already uses this email address.")
+    return email.lower()
+
+
+class SignupForm(UserCreationForm):
+    first_name = forms.CharField(label="Name", max_length=150)
+
+    class Meta:
+        model = User
+        fields = ("first_name", "email")
+
+    def clean_email(self):
+        return available_email(self.cleaned_data["email"])
+
+
+class ProfileForm(forms.ModelForm):
+    first_name = forms.CharField(label="Name", max_length=150)
+    current_password = forms.CharField(
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})
+    )
+
+    class Meta:
+        model = User
+        fields = ("first_name", "email")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.saved_email = self.instance.email
+
+    def clean_email(self):
+        return available_email(self.cleaned_data["email"], self.instance)
+
+    def clean_current_password(self):
+        password = self.cleaned_data["current_password"]
+        if not self.instance.check_password(password):
+            raise forms.ValidationError("Enter your current password.")
+        return password
