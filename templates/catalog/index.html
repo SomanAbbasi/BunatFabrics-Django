@@ -45,7 +45,11 @@
 {% empty %}
     <div class="panel empty-state">
         <h2>{% if query %}No fabrics match your search{% else %}No fabrics are available yet{% endif %}</h2>
-        {% if query %}<a href="{% url 'catalog:storefront' %}">Browse all fabrics</a>{% endif %}
+        {% if query %}
+            <a href="{% url 'catalog:storefront' %}">Browse all fabrics</a>
+        {% elif user.is_staff %}
+            <a href="{% url 'dashboard:product_add' %}">Add the first fabric</a>
+        {% endif %}
     </div>
 {% endfor %}
 {% endblock %}

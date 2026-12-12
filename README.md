@@ -1,43 +1,50 @@
 # Bunat Fabrics
 
-A Django wholesale fabric store. Customers can browse swatches, place orders, and track delivery. Staff manage fabrics, categories, and order fulfillment from a compact dashboard.
+A small Django shop for wholesale fabrics. Customers browse fabrics, place orders, and track delivery. Staff manage the catalog and orders.
 
 ## Run locally
 
-Use Python 3.10 or newer. From this folder, run:
+Use Python 3.10 or newer. In the project folder, run these commands.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_catalog
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-- Open [the storefront](http://127.0.0.1:8000/) to browse the starter fabrics. Create a customer account from the sign-in page to try checkout.
-- Open [the staff dashboard](http://127.0.0.1:8000/admin/) and sign in with the superuser you created. Add fabrics and categories, or open an order to update its status and tracking details.
-- For password resets or email changes, copy the confirmation link from the runserver terminal. Local email is printed there.
-- The starter catalog includes estimated PKR prices. You can run `seed_catalog` again to add missing starter products while keeping edits to existing entries.
+## Add a fabric
 
-Checkout records bank transfer or cash on delivery as the customer's payment method. Use a fresh SQLite database for this version. Existing PHP accounts and orders require a separate migration.
+1. Open [the staff dashboard](http://127.0.0.1:8000/admin/) and sign in with the account from `createsuperuser`.
+2. Go to **Categories → Add category**. Give the category a name and a slug such as `cotton`. Keep **Visible** checked.
+3. Go to **Fabrics → Add fabric**. Pick the category, enter a unique code such as `COTTON-01`, fill in the fabric details, and optionally upload swatches. Choose **Published**, then save.
+4. Open [the storefront](http://127.0.0.1:8000/) to see the fabric. Categories and products start empty on a fresh database.
 
-## Where things live
+To try checkout, sign out of the staff account and create a customer account. Bank transfer and cash on delivery are recorded on the order. Password reset and email confirmation links appear in the local server terminal.
 
-| Folder | What it contains |
+## How the code is organized
+
+| Folder | What it does |
 | --- | --- |
-| `accounts/` | Sign-up, sign-in, password reset, and account settings |
-| `catalog/` | Categories, fabrics, swatches, and storefront search |
-| `orders/` | Session cart, checkout, order history, and fulfillment rules |
-| `dashboard/` | Staff views and forms |
-| `templates/` | The HTML for each area |
-| `static/css/site.css` | Shared storefront and dashboard styles |
-| `config/` | Project settings and main URL configuration |
+| `config/` | Project settings and main URL routes |
+| `accounts/` | Sign-in, profiles, and passwords |
+| `catalog/` | Fabric and category models, public catalog, and staff catalog forms |
+| `orders/` | Cart, checkout, order history, and fulfillment rules |
+| `dashboard/` | Staff overview and order pages |
+| `templates/` | HTML pages and shared parts |
+| `static/` | CSS, icons, and design images |
 
-Each feature's `urls.py` points to functions in its `views.py`. Form validation lives in `forms.py` and database models live in `models.py`.
+Start with `urls.py` to find a page, then follow it to the view function. Django models and forms use classes to declare database fields and validation rules. The view functions handle requests and choose what page to render.
+
+### Where a fabric comes from
+
+`catalog/staff_views.py` receives the staff form. `catalog/forms.py` checks the input, then the view saves the fabric to SQLite and any uploaded swatches to `media/swatches/`. `catalog/views.py` reads published fabrics from visible categories and sends them to the storefront template.
 
 ## Checks
+
+The tests create their own sample records in a temporary database.
 
 ```sh
 python manage.py check
