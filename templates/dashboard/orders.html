@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Orders | Bunat Fabrics{% endblock %}
+{% block dashboard_content %}
+<h1>Orders</h1>
+<form method="get" class="panel filter-form" role="search">
+    {{ filters.as_div }}
+    <button class="button">Filter</button>
+    {% if request.GET.q or request.GET.status or request.GET.date %}<a href="{% url 'dashboard:orders' %}">Clear</a>{% endif %}
+</form>
+{% include "dashboard/orders_table.html" with orders=page.object_list %}
+{% include "pagination.html" %}
+{% endblock %}

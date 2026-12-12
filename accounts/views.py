@@ -54,18 +54,21 @@ def signup(request):
     return render(request, "accounts/form.html", {"form": form, "title": "Create an account", "next": target})
 
 
+def account_home(user):
+    return reverse("dashboard:overview" if user.is_staff else "orders:list")
+
+
 @never_cache
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def sign_in(request):
-    fallback = reverse("orders:list")
     if request.user.is_authenticated:
-        return redirect(next_page(request, fallback))
+        return redirect(next_page(request, account_home(request.user)))
     form = LoginForm(request, request.POST if request.method == "POST" else None)
     if form.is_valid():
         user = form.get_user()
         login(request, user)
-        return redirect(next_page(request, fallback))
+        return redirect(next_page(request, account_home(user)))
     return render(request, "accounts/form.html", {
         "form": form, "title": "Sign in", "next": next_page(request, ""),
     })

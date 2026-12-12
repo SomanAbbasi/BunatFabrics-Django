@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-layout">
+    <nav class="dashboard-nav" aria-label="Staff dashboard">
+        <a href="{% url 'dashboard:overview' %}" {% if request.resolver_match.url_name == "overview" %}aria-current="page"{% endif %}>Overview</a>
+        {% url 'dashboard:orders' as orders_url %}
+        <a href="{{ orders_url }}" {% if orders_url in request.path %}aria-current="true"{% endif %}>Orders</a>
+        {% url 'dashboard:products' as products_url %}
+        <a href="{{ products_url }}" {% if products_url in request.path %}aria-current="true"{% endif %}>Fabrics</a>
+        {% url 'dashboard:categories' as categories_url %}
+        <a href="{{ categories_url }}" {% if categories_url in request.path %}aria-current="true"{% endif %}>Categories</a>
+    </nav>
+    <div class="dashboard-content">
+        {% block dashboard_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

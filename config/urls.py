@@ -3,6 +3,7 @@ from django.conf.urls.static import static
 from django.urls import include, path
 
 urlpatterns = [
+    path("admin/", include("dashboard.urls")),
     path("", include("catalog.urls")),
     path("", include("accounts.urls")),
     path("", include("orders.urls")),

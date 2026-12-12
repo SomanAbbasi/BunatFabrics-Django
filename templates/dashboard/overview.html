@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Dashboard | Bunat Fabrics{% endblock %}
+{% block dashboard_content %}
+<header class="page-heading">
+    <h1>Overview</h1>
+    <a class="button" href="{% url 'dashboard:product_add' %}">Add fabric</a>
+</header>
+<form method="get" class="filter-form period-form">
+    <div>
+        <label for="period">Sales period</label>
+        <select name="period" id="period">
+            {% for days in periods %}
+                <option value="{{ days }}" {% if days == period %}selected{% endif %}>Last {{ days }} days</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="button secondary">Apply</button>
+</form>
+<div class="metric-grid">
+    <section class="panel metric"><h2>Orders received</h2><strong>{{ stats.received }}</strong></section>
+    <section class="panel metric"><h2>Delivered orders</h2><strong>{{ stats.delivered }}</strong></section>
+    <section class="panel metric"><h2>Delivered sales</h2><strong>PKR {{ stats.revenue|floatformat:2 }}</strong></section>
+    <section class="panel metric">
+        <h2><a href="{% url 'dashboard:orders' %}?status=pending">Pending review</a></h2>
+        <strong>{{ pending_count }}</strong> <span class="muted">All dates</span>
+    </section>
+</div>
+<h2>Recent orders</h2>
+{% include "dashboard/orders_table.html" with orders=recent_orders %}
+{% endblock %}

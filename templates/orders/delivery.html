@@ -3,4 +3,6 @@
     <p>{{ order.delivery_name }}<br>{{ order.phone }}</p>
     <p>{{ order.address|linebreaksbr }}<br>{{ order.city }}</p>
     <p>{{ order.get_payment_method_display }}</p>
+    {% if order.tracking_number %}<p><strong>Tracking</strong><br>{{ order.tracking_number }}</p>{% endif %}
+    {% if order.dispatch_notes %}<p><strong>Dispatch notes</strong><br>{{ order.dispatch_notes|linebreaksbr }}</p>{% endif %}
 </section>

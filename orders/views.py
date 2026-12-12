@@ -95,7 +95,6 @@ def create_order(customer, session, data):
             address=data["address"],
             city=data["city"],
             payment_method=data["payment_method"],
-            subtotal_pkr=subtotal(lines),
         )
         OrderItem.objects.bulk_create([
             OrderItem(
@@ -141,7 +140,7 @@ def checkout(request):
 @customer_required
 @require_safe
 def order_list(request):
-    page = Paginator(request.user.orders.all(), 10).get_page(request.GET.get("page"))
+    page = Paginator(request.user.orders.prefetch_related("items"), 10).get_page(request.GET.get("page"))
     return render(request, "orders/list.html", {"page": page})
 
 

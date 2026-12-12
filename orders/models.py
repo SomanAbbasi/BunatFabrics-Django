@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.db import models
 
@@ -26,7 +28,8 @@ class Order(models.Model):
     city = models.CharField(max_length=80)
     payment_method = models.CharField(max_length=4, choices=Payment)
     status = models.CharField(max_length=10, choices=Status, default=Status.PENDING)
-    subtotal_pkr = models.DecimalField(max_digits=26, decimal_places=2)
+    tracking_number = models.CharField(max_length=120, blank=True)
+    dispatch_notes = models.CharField(max_length=1000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -35,6 +38,10 @@ class Order(models.Model):
     @property
     def number(self):
         return f"BNT-{self.pk:05d}"
+
+    @property
+    def subtotal_pkr(self):
+        return sum((item.line_total for item in self.items.all()), Decimal("0.00"))
 
     def __str__(self):
         return self.number

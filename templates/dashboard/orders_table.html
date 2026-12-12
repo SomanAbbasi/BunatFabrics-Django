@@ -1,0 +1,18 @@
+<div class="panel table-panel">
+    <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td><a href="{% url 'dashboard:order_detail' order.pk %}">{{ order.number }}</a></td>
+                    <td>{{ order.delivery_name }}</td>
+                    <td>{{ order.created_at|date:"j M Y" }}</td>
+                    <td><span class="status">{{ order.get_status_display }}</span></td>
+                    <td>PKR {{ order.subtotal_pkr|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No orders to display.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

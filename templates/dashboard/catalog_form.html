@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }} | Bunat Fabrics{% endblock %}
+{% block dashboard_content %}
+<p><a href="{% url back_url %}">Back to list</a></p>
+<h1>{{ title }}</h1>
+<div class="panel management-form">
+    <form method="post" class="stack" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button class="button">Save changes</button>
+    </form>
+</div>
+{% if swatches %}
+    <section class="panel swatch-manager">
+        <h2>Current swatches</h2>
+        <ul class="swatch-list">
+            {% for image in swatches %}
+                <li>
+                    <img src="{{ image.file.url }}" alt="{{ product.title }} swatch {{ forloop.counter }}">
+                    <form method="post" action="{% url 'dashboard:remove_image' product.pk image.pk %}">
+                        {% csrf_token %}
+                        <button class="link-button" aria-label="Remove swatch {{ forloop.counter }}">Remove</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% endblock %}

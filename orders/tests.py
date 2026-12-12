@@ -6,6 +6,7 @@ from django.urls import reverse
 
 from catalog.models import Category, Product
 
+from .cart import MAX_QUANTITY
 from .models import Order
 
 
@@ -88,3 +89,10 @@ class CheckoutTests(TestCase):
         self.assertContains(response, "Your cart changed")
         self.assertContains(response, "69.00")
         self.assertFalse(Order.objects.exists())
+
+    def test_large_order_totals_remain_exact_after_saving(self):
+        self.client.force_login(self.customer)
+        Product.objects.filter(pk=self.product.pk).update(price_pkr="9999999999.99")
+        self.client.post(reverse("orders:add", args=[self.product.pk]), {"quantity": MAX_QUANTITY})
+        self.client.post(reverse("orders:checkout"), self.checkout_data())
+        self.assertEqual(Order.objects.get().subtotal_pkr, Decimal("9999999999990000.00"))
