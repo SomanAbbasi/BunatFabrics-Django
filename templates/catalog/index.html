@@ -2,16 +2,24 @@
 {% block title %}Fabric catalog | Bunat Fabrics{% endblock %}
 {% block content %}
 <header class="catalog-heading">
-    <h1>Wholesale fabrics</h1>
-    <form method="get" class="search-form" role="search">
-        <label class="visually-hidden" for="catalog-query">Search fabrics</label>
-        <input type="search" id="catalog-query" name="q" value="{{ query }}" maxlength="100" placeholder="Search by fabric name or code">
-        <button class="button">Search</button>
-        {% if query %}<a href="{% url 'catalog:storefront' %}">Clear</a>{% endif %}
-    </form>
+    <div class="catalog-heading-body">
+        <h1>Wholesale fabrics</h1>
+        <p>Browse swatches and order by the meter or yard.</p>
+        <form method="get" class="search-form" role="search">
+            <label class="visually-hidden" for="catalog-query">Search fabrics</label>
+            <input type="search" id="catalog-query" name="q" value="{{ query }}" maxlength="100" placeholder="Search by fabric name or code">
+            <button class="button">{% include "includes/icon.html" with name="search" only %} Search</button>
+            {% if query %}<a href="{% url 'catalog:storefront' %}">Clear</a>{% endif %}
+        </form>
+    </div>
 </header>
+{% if groups and not query %}
+    <nav class="collection-links" aria-label="Fabric collections">
+        {% for category, products in groups %}<a href="#collection-{{ category.slug }}">{{ category.name }}</a>{% endfor %}
+    </nav>
+{% endif %}
 {% for category, products in groups %}
-    <section class="catalog-section">
+    <section class="catalog-section" id="collection-{{ category.slug }}">
         <h2>{{ category.name }}</h2>
         <div class="product-grid">
             {% for product in products %}
@@ -35,6 +43,9 @@
         </div>
     </section>
 {% empty %}
-    <p class="panel">{% if query %}No fabrics match your search.{% else %}No fabrics are available yet.{% endif %}</p>
+    <div class="panel empty-state">
+        <h2>{% if query %}No fabrics match your search{% else %}No fabrics are available yet{% endif %}</h2>
+        {% if query %}<a href="{% url 'catalog:storefront' %}">Browse all fabrics</a>{% endif %}
+    </div>
 {% endfor %}
 {% endblock %}

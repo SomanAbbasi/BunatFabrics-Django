@@ -28,6 +28,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "config.errors.LocalNotFoundPage",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -62,6 +63,7 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 LOGIN_URL = "accounts:login"
+CSRF_FAILURE_VIEW = "config.errors.csrf_failed"
 PASSWORD_RESET_TIMEOUT = 3600
 
 LANGUAGE_CODE = "en-us"

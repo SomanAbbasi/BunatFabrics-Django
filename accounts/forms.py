@@ -5,7 +5,14 @@ from .models import User
 
 
 class LoginForm(AuthenticationForm):
-    username = forms.EmailField(label="Email", max_length=254)
+    username = forms.EmailField(
+        label="Email", max_length=254,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+    error_messages = {
+        "invalid_login": "The email or password is incorrect.",
+        "inactive": "This account is inactive.",
+    }
 
 
 def available_email(email, user=None):

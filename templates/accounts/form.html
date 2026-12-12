@@ -1,19 +1,22 @@
-{% extends "base.html" %}
-{% block title %}{{ title }} | Bunat Fabrics{% endblock %}
-{% block content %}
-<section class="panel narrow">
-    <h1>{{ title }}</h1>
-    <form method="post" class="stack">
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        {{ form.as_div }}
-        <button class="button">{{ title }}</button>
-    </form>
+{% extends "accounts/shell.html" %}
+{% block account_body %}
+{% if request.resolver_match.url_name == "forgot_password" %}
+    <p class="muted">Enter your account email and we’ll send a password reset link.</p>
+{% endif %}
+<form method="post" class="stack account-form">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "includes/form_fields.html" %}
     {% if request.resolver_match.url_name == "login" %}
-        <p><a href="{% url 'accounts:forgot_password' %}">Forgot password?</a></p>
-        <p><a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
-    {% elif request.resolver_match.url_name == "profile" %}
-        <p><a href="{% url 'accounts:change_password' %}">Change password</a></p>
+        <a class="reset-link" href="{% url 'accounts:forgot_password' %}">Forgot password?</a>
     {% endif %}
-</section>
+    <button class="button">{% if request.resolver_match.url_name == "profile" %}Save profile{% elif request.resolver_match.url_name == "forgot_password" %}Send reset link{% elif request.resolver_match.url_name == "reset_password" %}Save new password{% else %}{{ title }}{% endif %}</button>
+</form>
+{% if request.resolver_match.url_name == "login" %}
+    <p class="account-alternate">New to Bunat? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+{% elif request.resolver_match.url_name == "signup" %}
+    <p class="account-alternate">Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+{% elif request.resolver_match.url_name == "forgot_password" %}
+    <p class="account-alternate"><a href="{% url 'accounts:login' %}">Back to sign in</a></p>
+{% endif %}
 {% endblock %}

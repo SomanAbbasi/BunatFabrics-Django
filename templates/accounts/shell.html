@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} | Bunat Fabrics{% endblock %}
+{% block content_class %}account-content{% endblock %}
+{% block page_messages %}{% endblock %}
+{% block content %}
+<div class="account-layout{% if request.user.is_authenticated %} account-settings{% endif %}">
+    {% if request.user.is_authenticated %}
+        <nav class="account-nav panel" aria-label="Account settings">
+            <div class="account-identity">
+                <span class="avatar">{{ user.first_name|default:user.email|first|upper }}</span>
+                <div>
+                    <strong>{{ user.get_full_name|default:"My account" }}</strong>
+                    <span class="muted">{{ user.email }}</span>
+                </div>
+            </div>
+            <a href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == "profile" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="user" only %} Profile</a>
+            <a href="{% url 'accounts:change_password' %}" {% if request.resolver_match.url_name == "change_password" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="lock" only %} Password</a>
+        </nav>
+    {% else %}
+        <aside class="account-image">
+            <img src="{% static 'images/fabric-detail.webp' %}" width="720" height="974" alt="">
+            <a href="{% url 'catalog:storefront' %}">Browse wholesale fabrics {% include "includes/icon.html" with name="arrow-right" only %}</a>
+        </aside>
+    {% endif %}
+    <section class="account-card panel">
+        {% include "includes/messages.html" %}
+        <h1>{{ title }}</h1>
+        {% block account_body %}{% endblock %}
+    </section>
+</div>
+{% endblock %}

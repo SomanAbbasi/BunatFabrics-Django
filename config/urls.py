@@ -2,6 +2,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import include, path
 
+handler403 = "config.errors.forbidden"
+handler404 = "config.errors.not_found"
+
 urlpatterns = [
     path("admin/", include("dashboard.urls")),
     path("", include("catalog.urls")),

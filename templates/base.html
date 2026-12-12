@@ -6,36 +6,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="same-origin">
     <title>{% block title %}Bunat Fabrics{% endblock %}</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="{% static 'images/bunat-logo.png' %}">
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    {% block styles %}{% endblock %}
+    <script defer src="{% static 'js/site.js' %}"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <nav class="container nav" aria-label="Main">
-            <a class="brand" href="{% url 'catalog:storefront' %}">Bunat Fabrics</a>
+            <a class="brand" href="{% url 'catalog:storefront' %}">
+                <img src="{% static 'images/bunat-logo.png' %}" width="36" height="36" alt="">
+                <span>Bunat Fabrics</span>
+            </a>
             <div class="nav-links">
-                <a href="{% url 'catalog:storefront' %}">Fabrics</a>
-                <a href="{% url 'orders:cart' %}">Cart</a>
                 {% if user.is_staff %}
-                    <a href="{% url 'dashboard:overview' %}">Dashboard</a>
-                {% elif user.is_authenticated %}
-                    <a href="{% url 'orders:list' %}">My orders</a>
+                    {% if request.resolver_match.namespace == "dashboard" %}
+                        <a class="nav-action" href="{% url 'catalog:storefront' %}">{% include "includes/icon.html" with name="fabric" only %}<span class="nav-desktop-label">View store</span><span class="nav-mobile-label">Store</span></a>
+                    {% else %}
+                        <a class="nav-action" href="{% url 'dashboard:overview' %}">{% include "includes/icon.html" with name="grid" only %}<span>Dashboard</span></a>
+                    {% endif %}
+                {% else %}
+                    <a class="nav-action nav-catalog" href="{% url 'catalog:storefront' %}" {% if request.resolver_match.namespace == "catalog" %}aria-current="true"{% endif %}>Fabrics</a>
+                    <a class="nav-action" href="{% url 'orders:cart' %}" {% if request.resolver_match.url_name == "cart" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="cart" only %}<span>Cart</span></a>
                 {% endif %}
                 {% if user.is_authenticated %}
-                    <a href="{% url 'accounts:profile' %}">Settings</a>
-                    <form method="post" action="{% url 'accounts:logout' %}">
-                        {% csrf_token %}
-                        <button class="link-button">Sign out</button>
-                    </form>
+                    {% include "includes/profile_menu.html" %}
                 {% else %}
-                    <a href="{% url 'accounts:login' %}">Sign in</a>
+                    <a class="nav-action nav-sign-in" href="{% url 'accounts:login' %}">{% include "includes/icon.html" with name="user" only %}<span>Sign in</span></a>
                 {% endif %}
             </div>
         </nav>
     </header>
-    <main class="container content">
-        {% for message in messages %}
-            <div class="notice {{ message.tags }}" role="status">{{ message }}</div>
-        {% endfor %}
+    <main id="main-content" class="container content {% block content_class %}{% endblock %}">
+        {% block page_messages %}{% include "includes/messages.html" %}{% endblock %}
         {% block content %}{% endblock %}
     </main>
 </body>

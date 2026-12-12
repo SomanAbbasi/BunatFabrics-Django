@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Bunat Fabrics{% endblock %}
+{% block content %}
+<section class="error-page panel narrow">
+    <div class="error-mark">
+        {% include "includes/icon.html" with name="alert-circle" only %}
+        <span>Error {{ code }}</span>
+    </div>
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
+    <div class="page-actions">
+        <a class="button" href="{% url 'catalog:storefront' %}">Back to fabrics</a>
+        {% if action_url %}<a class="button secondary" href="{% url action_url %}">{{ action_label }}</a>{% elif user.is_staff %}<a class="button secondary" href="{% url 'dashboard:overview' %}">Staff dashboard</a>{% endif %}
+    </div>
+</section>
+{% endblock %}

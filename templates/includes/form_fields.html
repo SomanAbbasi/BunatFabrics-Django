@@ -1,0 +1,28 @@
+{% if form.non_field_errors %}
+    <div class="notice error" role="alert">
+        {% include "includes/icon.html" with name="alert-circle" only %}
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}
+{% for field in form.visible_fields %}
+    <div class="form-field">
+        {{ field.label_tag }}
+        {% if field.widget_type == "password" %}
+            <div class="password-field">
+                {{ field }}
+                <button type="button" class="password-toggle" aria-controls="{{ field.id_for_label }}" aria-label="Show {{ field.label|lower }}" aria-pressed="false" data-password-toggle hidden>
+                    {% include "includes/icon.html" with name="eye" icon_class="eye-show" only %}
+                    {% include "includes/icon.html" with name="eye-off" icon_class="eye-hide" only %}
+                </button>
+            </div>
+        {% else %}
+            {{ field }}
+        {% endif %}
+        {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+        {{ field.errors }}
+    </div>
+{% endfor %}
+{% for field in form.hidden_fields %}
+    {{ field }}
+    {{ field.errors }}
+{% endfor %}

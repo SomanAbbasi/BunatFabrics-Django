@@ -1,0 +1,23 @@
+<details class="profile-menu" data-profile-menu>
+    <summary aria-label="Account menu">
+        <span class="avatar">{{ user.first_name|default:user.email|first|upper }}</span>
+        <span class="profile-name">{{ user.first_name|default:"Account" }}</span>
+        {% include "includes/icon.html" with name="chevron-down" only %}
+    </summary>
+    <div class="profile-popover">
+        <div class="profile-details">
+            <strong>{{ user.get_full_name|default:"My account" }}</strong>
+            <span>{{ user.email }}</span>
+        </div>
+        {% if user.is_staff %}
+            <a href="{% url 'dashboard:overview' %}">{% include "includes/icon.html" with name="grid" only %} Staff dashboard</a>
+        {% else %}
+            <a href="{% url 'orders:list' %}">{% include "includes/icon.html" with name="package" only %} My orders</a>
+        {% endif %}
+        <a href="{% url 'accounts:profile' %}">{% include "includes/icon.html" with name="user" only %} Account settings</a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit">Sign out</button>
+        </form>
+    </div>
+</details>

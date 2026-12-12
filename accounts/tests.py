@@ -2,7 +2,7 @@ from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 
@@ -44,3 +44,49 @@ class AccountTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("replacement-password-2"))
         self.assertEqual(self.client.get(token_path).status_code, 404)
+
+    def test_sign_up_returns_to_checkout_and_logout_returns_to_store(self):
+        checkout = reverse("orders:checkout")
+        session = self.client.session
+        session["cart"] = {"12": 2}
+        session.save()
+        response = self.client.post(reverse("accounts:signup"), {
+            "first_name": "Fabric Buyer", "email": "signup@example.com",
+            "password1": "signup-password-456", "password2": "signup-password-456", "next": checkout,
+        })
+        self.assertRedirects(response, checkout, fetch_redirect_response=False)
+        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(self.client.session["cart"], {"12": 2})
+        self.assertEqual(self.client.get(reverse("accounts:logout")).status_code, 405)
+        signed_out = self.client.post(reverse("accounts:logout"), follow=True)
+        self.assertRedirects(signed_out, reverse("catalog:storefront"))
+        self.assertContains(signed_out, "You’re signed out.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_has_friendly_feedback_and_role_based_redirects(self):
+        endpoint = reverse("accounts:login")
+        self.assertContains(self.client.post(endpoint, {
+            "username": self.user.email, "password": "incorrect",
+        }), "The email or password is incorrect.")
+        self.assertRedirects(self.client.post(endpoint, {
+            "username": self.user.email, "password": "example-password-1", "next": "//example.net/",
+        }), reverse("catalog:storefront"))
+        self.client.logout()
+        self.user.is_staff = True
+        self.user.save(update_fields=["is_staff"])
+        self.assertRedirects(self.client.post(endpoint, {
+            "username": self.user.email, "password": "example-password-1",
+        }), reverse("dashboard:overview"))
+
+    def test_expected_error_pages_keep_http_status(self):
+        with self.settings(DEBUG=True):
+            for path in ("/missing-page/", reverse("catalog:product_detail", args=[999])):
+                self.assertContains(self.client.get(path), "Page not found", status_code=404)
+        self.client.force_login(self.user)
+        self.assertContains(
+            self.client.get(reverse("dashboard:overview")), "Access restricted", status_code=403,
+        )
+        browser = Client(enforce_csrf_checks=True)
+        self.assertContains(
+            browser.post(reverse("accounts:logout")), "Your form expired", status_code=403,
+        )
