@@ -11,7 +11,7 @@
 <body>
     <header class="site-header">
         <nav class="container nav" aria-label="Main">
-            <a class="brand" href="/">Bunat Fabrics</a>
+            <a class="brand" href="{% url 'catalog:storefront' %}">Bunat Fabrics</a>
             <div class="nav-links">
                 {% block shop_links %}{% endblock %}
                 {% if user.is_authenticated %}

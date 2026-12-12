@@ -1,0 +1,303 @@
+{
+  "pricing_note": "Owner-authorized initial catalog prices in PKR per meter; not verified supplier quotations. Fabric names follow supplied filenames. Composition and GSM are unverified and omitted.",
+  "categories": [
+    {
+      "name": "Silk Collection",
+      "slug": "silk-collection",
+      "description": "Silk-labelled fabrics, raw-silk textures and lustrous finishes for occasionwear.",
+      "is_active": "1"
+    },
+    {
+      "name": "Lawn & Cotton",
+      "slug": "lawn-cotton",
+      "description": "Lawn and cotton fabrics for shirts, everyday outfits and summer collections.",
+      "is_active": "1"
+    },
+    {
+      "name": "Chiffon & Organza",
+      "slug": "chiffon-organza",
+      "description": "Sheer chiffon and organza fabrics for dupattas, overlays and festive details.",
+      "is_active": "1"
+    },
+    {
+      "name": "Linen Collection",
+      "slug": "linen-collection",
+      "description": "Linen fabrics for relaxed shirts, kurtas and coordinated separates.",
+      "is_active": "1"
+    },
+    {
+      "name": "Net & Karandi",
+      "slug": "net-karandi",
+      "description": "Open net weaves and textured karandi fabrics for layered and embroidered designs.",
+      "is_active": "1"
+    },
+    {
+      "name": "Velvet Collection",
+      "slug": "velvet-collection",
+      "description": "Rich velvet fabrics for festive outfits, jackets and shawls.",
+      "is_active": "1"
+    }
+  ],
+  "products": [
+    {
+      "image": "wcf-airen-chiffon.webp",
+      "product_code": "BNT-AC-01",
+      "title": "Airen Chiffon",
+      "category_slug": "chiffon-organza",
+      "price_pkr": "680",
+      "description": "An ivory chiffon fabric with a sheer appearance and flowing folds. A versatile choice for layered outfits, scarves and dupattas.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-amur-silk.webp",
+      "product_code": "BNT-AS-02",
+      "title": "Amur Silk",
+      "category_slug": "silk-collection",
+      "price_pkr": "1450",
+      "description": "An ivory silk-style fabric with a smooth surface and soft sheen. Suitable for elegant shirts, flowing silhouettes and occasionwear.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-bareeze-cotton.jpg",
+      "product_code": "BNT-BC-03",
+      "title": "Bareeze Cotton",
+      "category_slug": "lawn-cotton",
+      "price_pkr": "850",
+      "description": "A white cotton fabric with a fine visible weave and understated finish. A simple base for everyday outfits, embroidery and coordinated separates.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-china-lawn.webp",
+      "product_code": "BNT-CL-04",
+      "title": "China Lawn",
+      "category_slug": "lawn-cotton",
+      "price_pkr": "720",
+      "description": "A white lawn fabric with delicate folds and a light appearance. Suitable for summer outfit designs, shirts and layered ensembles.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-copy-of-semi-pure-organza-fabric.jpg",
+      "product_code": "BNT-SO-05",
+      "title": "Semi-Pure Organza",
+      "category_slug": "chiffon-organza",
+      "price_pkr": "920",
+      "description": "A pale organza fabric with a translucent finish and visible sheen. Ideal for decorative overlays, statement sleeves and festive dupattas.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-cotton-net-slub.webp",
+      "product_code": "BNT-CN-06",
+      "title": "Cotton Net Slub",
+      "category_slug": "net-karandi",
+      "price_pkr": "780",
+      "description": "An off-white net fabric with an open grid and slub texture. Use it for textured overlays, embroidered panels and festive designs.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-imported-raw-silk.webp",
+      "product_code": "BNT-RS-07",
+      "title": "Imported Raw Silk",
+      "category_slug": "silk-collection",
+      "price_pkr": "1650",
+      "description": "An ivory raw-silk fabric with a subtle sheen and gently structured folds. Suitable for occasionwear shirts, trousers and tailored silhouettes.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-indian-raw-silk-width-45-inches.webp",
+      "product_code": "BNT-IR-08",
+      "title": "Indian Raw Silk — 45 Inch",
+      "category_slug": "silk-collection",
+      "price_pkr": "1550",
+      "description": "An ivory raw-silk fabric with a smooth-looking finish and structured drape. Listed at 45 inches wide in the supplied image filename; suitable for formal outfit designs.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "45",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-irish-linen.webp",
+      "product_code": "BNT-IL-09",
+      "title": "Irish Linen",
+      "category_slug": "linen-collection",
+      "price_pkr": "1350",
+      "description": "A white linen fabric with a fine woven texture and a clean finish. Suitable for relaxed shirts, kurtas and coordinated separates.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-linen-fabric.webp",
+      "product_code": "BNT-LF-10",
+      "title": "Classic Linen Fabric",
+      "category_slug": "linen-collection",
+      "price_pkr": "980",
+      "description": "An ivory linen fabric with understated texture and soft folds. A versatile starting point for everyday shirts, tunics and outfit sets.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-loir-lawn-silk.webp",
+      "product_code": "BNT-LS-11",
+      "title": "Loir Lawn Silk",
+      "category_slug": "silk-collection",
+      "price_pkr": "1150",
+      "description": "A pale cream lawn-silk fabric with a delicate woven surface and subtle sheen. Suitable for elegant shirts, layering and occasionwear details.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-luxury-lawn.webp",
+      "product_code": "BNT-LL-12",
+      "title": "Luxury Lawn — Black",
+      "category_slug": "lawn-cotton",
+      "price_pkr": "890",
+      "description": "A black lawn fabric shown in flowing folds with a smooth-looking finish. Suitable for monochrome outfits, shirts and coordinated summer designs.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-micro-velvet-9000-dyed-barn-red.webp",
+      "product_code": "BNT-MV-13",
+      "title": "Micro Velvet 9000 — Barn Red",
+      "category_slug": "velvet-collection",
+      "price_pkr": "1850",
+      "description": "A deep barn-red velvet with a plush-looking surface and rich tonal highlights. Suitable for festive outfits, statement jackets and shawls.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-pk-khaadi-net.webp",
+      "product_code": "BNT-KN-14",
+      "title": "Pakistani Khaadi Net",
+      "category_slug": "net-karandi",
+      "price_pkr": "820",
+      "description": "A pale net fabric with a clearly visible open weave. Suitable for embroidered overlays, festive panels and textured dupatta designs.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-pure-cotton-net.jpg",
+      "product_code": "BNT-PC-15",
+      "title": "Pure Cotton Net",
+      "category_slug": "net-karandi",
+      "price_pkr": "750",
+      "description": "An ivory cotton-net fabric with a delicate open texture. Suitable for layered outfits, decorative panels and embroidery projects.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-ramen-silk.webp",
+      "product_code": "BNT-RS-16",
+      "title": "Ramen Silk",
+      "category_slug": "silk-collection",
+      "price_pkr": "1280",
+      "description": "An ivory silk-style fabric with a subtle lustre and flowing folds. Suitable for formal shirts, flowing dresses and occasionwear designs.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-romani-raw-silk.jpg",
+      "product_code": "BNT-RR-17",
+      "title": "Romani Raw Silk",
+      "category_slug": "silk-collection",
+      "price_pkr": "1580",
+      "description": "A pale ivory fabric with visible woven texture and a softly lustrous surface. Suitable for textured formal outfits and coordinated separates.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-sheesha-silk-1.webp",
+      "product_code": "BNT-SS-18",
+      "title": "Sheesha Silk",
+      "category_slug": "silk-collection",
+      "price_pkr": "1390",
+      "description": "An ivory silk-style fabric with a reflective sheen and smooth folds. Suitable for festive shirts, elegant separates and decorative accents.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-silk-karandi.jpg",
+      "product_code": "BNT-SK-19",
+      "title": "Silk Karandi",
+      "category_slug": "net-karandi",
+      "price_pkr": "1750",
+      "description": "An ivory karandi fabric with a pronounced woven texture and subtle sheen. Suitable for textured kurtas, formal separates and seasonal collections.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    },
+    {
+      "image": "wcf-thai-silk.webp",
+      "product_code": "BNT-TS-20",
+      "title": "Thai Silk",
+      "category_slug": "silk-collection",
+      "price_pkr": "1620",
+      "description": "A pale ivory silk-style fabric with a luminous finish and sculpted folds. Suitable for occasionwear, statement sleeves and formal outfit designs.",
+      "unit": "meter",
+      "status": "published",
+      "composition": "",
+      "width_inch": "",
+      "weight_gsm": ""
+    }
+  ]
+}

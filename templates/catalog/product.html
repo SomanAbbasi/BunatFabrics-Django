@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} | Bunat Fabrics{% endblock %}
+{% block content %}
+<p><a href="{% url 'catalog:storefront' %}">Back to fabrics</a></p>
+<article class="product-detail panel">
+    <div class="swatch-gallery">
+        {% for image in product.images.all %}
+            <a href="{{ image.file.url }}">
+                <img src="{{ image.file.url }}" alt="{{ product.title }} swatch {{ forloop.counter }}">
+            </a>
+        {% empty %}
+            <div class="swatch-placeholder"></div>
+        {% endfor %}
+    </div>
+    <div>
+        <p class="muted">{{ product.category.name }} · {{ product.product_code }}</p>
+        <h1>{{ product.title }}</h1>
+        <p>{{ product.description|linebreaksbr }}</p>
+        <p class="price"><strong>PKR {{ product.price_pkr|floatformat:2 }}</strong> / {{ product.unit }}</p>
+        <dl class="spec-list">
+            {% if product.composition %}<dt>Composition</dt><dd>{{ product.composition }}</dd>{% endif %}
+            {% if product.width_inch %}<dt>Width</dt><dd>{{ product.width_inch }} inches</dd>{% endif %}
+            {% if product.weight_gsm %}<dt>Weight</dt><dd>{{ product.weight_gsm }} GSM</dd>{% endif %}
+        </dl>
+        {% block purchase %}{% endblock %}
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Fabric catalog | Bunat Fabrics{% endblock %}
+{% block content %}
+<header class="catalog-heading">
+    <h1>Wholesale fabrics</h1>
+    <form method="get" class="search-form" role="search">
+        <label class="visually-hidden" for="catalog-query">Search fabrics</label>
+        <input type="search" id="catalog-query" name="q" value="{{ query }}" maxlength="100" placeholder="Search by fabric name or code">
+        <button class="button">Search</button>
+        {% if query %}<a href="{% url 'catalog:storefront' %}">Clear</a>{% endif %}
+    </form>
+</header>
+{% for category, products in groups %}
+    <section class="catalog-section">
+        <h2>{{ category.name }}</h2>
+        <div class="product-grid">
+            {% for product in products %}
+                <article class="product-card">
+                    <a href="{% url 'catalog:product_detail' product.pk %}">
+                        {% with image=product.images.all.0 %}
+                            {% if image %}
+                                <img src="{{ image.file.url }}" alt="" loading="lazy" width="320" height="240">
+                            {% else %}
+                                <div class="swatch-placeholder"></div>
+                            {% endif %}
+                        {% endwith %}
+                        <div class="product-card-body">
+                            <h3>{{ product.title }}</h3>
+                            <p class="muted">{{ product.product_code }}</p>
+                            <p><strong>PKR {{ product.price_pkr|floatformat:2 }}</strong> / {{ product.unit }}</p>
+                        </div>
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% empty %}
+    <p class="panel">{% if query %}No fabrics match your search.{% else %}No fabrics are available yet.{% endif %}</p>
+{% endfor %}
+{% endblock %}
