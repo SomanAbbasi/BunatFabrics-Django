@@ -3,28 +3,67 @@
 {% block dashboard_content %}
 <header class="page-heading">
     <h1>Overview</h1>
-    <a class="button" href="{% url 'dashboard:product_add' %}">Add fabric</a>
+    <a class="button" href="{% url 'dashboard:product_add' %}">{% include "includes/icon.html" with name="plus" only %} Add fabric</a>
 </header>
-<form method="get" class="filter-form period-form">
-    <div>
-        <label for="period">Sales period</label>
-        <select name="period" id="period">
+<section class="dashboard-sales" aria-labelledby="sales-heading">
+    <div class="section-heading">
+        <div>
+            <h2 id="sales-heading">Sales overview</h2>
+            <p class="muted">Sales include delivered orders, grouped by the date they were placed.</p>
+        </div>
+        <nav class="period-options" aria-label="Sales period">
             {% for days in periods %}
-                <option value="{{ days }}" {% if days == period %}selected{% endif %}>Last {{ days }} days</option>
+                <a href="?period={{ days }}" {% if days == period %}aria-current="true"{% endif %}>{{ days }} days</a>
             {% endfor %}
-        </select>
+        </nav>
     </div>
-    <button class="button secondary">Apply</button>
-</form>
-<div class="metric-grid">
-    <section class="panel metric"><h2>Orders received</h2><strong>{{ stats.received }}</strong></section>
-    <section class="panel metric"><h2>Delivered orders</h2><strong>{{ stats.delivered }}</strong></section>
-    <section class="panel metric"><h2>Delivered sales</h2><strong>PKR {{ stats.revenue|floatformat:2 }}</strong></section>
-    <section class="panel metric">
-        <h2><a href="{% url 'dashboard:orders' %}?status=pending">Pending review</a></h2>
-        <strong>{{ pending_count }}</strong> <span class="muted">All dates</span>
-    </section>
-</div>
-<h2>Recent orders</h2>
-{% include "dashboard/orders_table.html" with orders=recent_orders %}
+    <div class="metric-grid">
+        <section class="panel metric">
+            <span class="metric-icon">{% include "includes/icon.html" with name="package" only %}</span>
+            <h3>Orders received</h3>
+            <strong>{{ stats.received }}</strong>
+        </section>
+        <section class="panel metric">
+            <span class="metric-icon">{% include "includes/icon.html" with name="check-circle" only %}</span>
+            <h3>Delivered orders</h3>
+            <strong>{{ stats.delivered }}</strong>
+        </section>
+        <section class="panel metric">
+            <span class="metric-icon">{% include "includes/icon.html" with name="layers" only %}</span>
+            <h3>Delivered sales</h3>
+            <strong><small>PKR</small> {{ stats.revenue|floatformat:2 }}</strong>
+        </section>
+    </div>
+</section>
+<section class="panel review-panel" aria-labelledby="review-heading">
+    <div class="section-heading">
+        <h2 id="review-heading">Pending review <span class="review-count">{{ pending_count }}</span></h2>
+        {% if pending_count %}
+            <a href="{% url 'dashboard:orders' %}?status=pending">View queue {% include "includes/icon.html" with name="arrow-right" only %}</a>
+        {% endif %}
+    </div>
+    {% if pending_orders %}
+        <ol class="review-list">
+            {% for order in pending_orders %}
+                <li>
+                    <a href="{% url 'dashboard:order_detail' order.pk %}">
+                        <strong>{{ order.number }}</strong>
+                        <span>{{ order.delivery_name }}</span>
+                        <time class="muted" datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j M, g:i a" }}</time>
+                        {% include "includes/icon.html" with name="chevron-right" only %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="muted review-empty">{% include "includes/icon.html" with name="check-circle" only %} No orders waiting for review.</p>
+    {% endif %}
+</section>
+<section aria-labelledby="recent-heading">
+    <div class="section-heading">
+        <h2 id="recent-heading">Recent orders</h2>
+        <a href="{% url 'dashboard:orders' %}">All orders {% include "includes/icon.html" with name="arrow-right" only %}</a>
+    </div>
+    {% include "dashboard/orders_table.html" with orders=recent_orders %}
+</section>
 {% endblock %}

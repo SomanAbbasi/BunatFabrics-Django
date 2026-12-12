@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from io import BytesIO
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -7,11 +7,11 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from django.urls import reverse
-from django.utils.timezone import localtime
+from django.utils.timezone import localtime, now
 from PIL import Image
 
 from catalog.models import Category, Product
-from orders.models import Order, StatusChange
+from orders.models import Order, OrderItem, StatusChange
 
 
 class DashboardTests(TestCase):
@@ -103,3 +103,35 @@ class DashboardTests(TestCase):
                 self.assertRedirects(self.client.post(remove), edit)
             self.assertEqual(product.images.count(), 1)
             self.assertFalse(image.file.storage.exists(image.file.name))
+
+    def test_overview_counts_sales_by_period_and_shows_oldest_pending_first(self):
+        self.client.force_login(self.staff)
+        older_pending = Order.objects.create(
+            customer=self.customer, checkout_key=uuid4(), delivery_name="Earlier Buyer",
+            phone="03001234567", address="Street 6, Area 10", city="Karachi", payment_method=Order.Payment.COD,
+        )
+        Order.objects.filter(pk=older_pending.pk).update(created_at=now() - timedelta(days=10))
+        delivered = Order.objects.create(
+            customer=self.customer, checkout_key=uuid4(), delivery_name="Delivered Buyer",
+            phone="03001234567", address="Street 7, Area 10", city="Karachi",
+            payment_method=Order.Payment.COD, status=Order.Status.DELIVERED,
+        )
+        OrderItem.objects.create(
+            order=delivered, product_code="SILK-01", title="Silk", unit="meter", unit_price_pkr="12.35", quantity=3,
+        )
+        response = self.client.get(reverse("dashboard:overview"), {"period": "7"})
+        self.assertEqual(response.context["stats"]["received"], 2)
+        self.assertEqual(response.context["stats"]["delivered"], 1)
+        self.assertEqual(str(response.context["stats"]["revenue"]), "37.05")
+        self.assertEqual(list(response.context["pending_orders"]), [older_pending, self.order])
+        self.assertEqual(response.context["pending_count"], 2)
+
+    def test_fabric_search_matches_codes_and_combines_with_status(self):
+        self.client.force_login(self.staff)
+        Product.objects.create(
+            category=self.category, product_code="BNT-D1", title="Sample roll",
+            description="Sample fabric.", unit="meter", price_pkr="30.00", status=Product.Status.DRAFT,
+        )
+        url = reverse("dashboard:products")
+        self.assertContains(self.client.get(url, {"q": "bnt-d1", "status": "draft"}), "Sample roll")
+        self.assertNotContains(self.client.get(url, {"q": "bnt-d1", "status": "published"}), "Sample roll")

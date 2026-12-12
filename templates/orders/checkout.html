@@ -8,7 +8,7 @@
         <h2>Delivery details</h2>
         <form method="post" class="stack">
             {% csrf_token %}
-            {{ form.as_div }}
+            {% include "includes/form_fields.html" %}
             <button class="button">Place order</button>
         </form>
     </section>

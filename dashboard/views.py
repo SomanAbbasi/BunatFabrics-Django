@@ -18,7 +18,9 @@ from catalog.models import Category, Product, ProductImage
 from orders.fulfillment import change_status, next_statuses
 from orders.models import Order, OrderItem
 
-from .forms import IMAGE_EXTENSIONS, MAX_IMAGES, CategoryForm, OrderFilters, ProductForm, StatusForm
+from .forms import (
+    IMAGE_EXTENSIONS, MAX_IMAGES, CategoryForm, OrderFilters, ProductFilters, ProductForm, StatusForm,
+)
 
 
 def staff_required(view):
@@ -39,8 +41,9 @@ def overview(request):
     period = request.GET.get("period", "30")
     if period not in periods:
         period = "30"
-    start_date = timezone.localdate() - timedelta(days=int(period) - 1)
-    orders = Order.objects.filter(created_at__date__gte=start_date)
+    today = timezone.localdate()
+    start_date = today - timedelta(days=int(period) - 1)
+    orders = Order.objects.filter(created_at__date__range=(start_date, today))
     delivered = Q(status=Order.Status.DELIVERED)
     stats = orders.aggregate(
         received=Count("pk"),
@@ -50,11 +53,13 @@ def overview(request):
         "unit_price_pkr", "quantity"
     )
     stats["revenue"] = sum((price * quantity for price, quantity in delivered_items.iterator()), Decimal("0.00"))
+    pending = Order.objects.filter(status=Order.Status.PENDING).order_by("created_at", "pk")
     return render(request, "dashboard/overview.html", {
         "period": period,
         "periods": periods,
         "stats": stats,
-        "pending_count": Order.objects.filter(status=Order.Status.PENDING).count(),
+        "pending_count": pending.count(),
+        "pending_orders": pending[:5],
         "recent_orders": Order.objects.prefetch_related("items")[:5],
     })
 
@@ -78,6 +83,8 @@ def order_list(request):
             orders = orders.filter(matches)
         if data["status"]:
             orders = orders.filter(status=data["status"])
+            if data["status"] == Order.Status.PENDING:
+                orders = orders.order_by("created_at", "pk")
         if data["date"]:
             orders = orders.filter(created_at__date=data["date"])
     page = Paginator(orders, 20).get_page(request.GET.get("page"))
@@ -145,9 +152,20 @@ def category_edit(request, pk=None):
 @staff_required
 @require_safe
 def product_list(request):
+    filters = ProductFilters(request.GET)
     products = Product.objects.select_related("category").order_by("-pk")
+    if filters.is_valid():
+        query = filters.cleaned_data["q"]
+        status = filters.cleaned_data["status"]
+        if query:
+            products = products.filter(
+                Q(title__icontains=query) | Q(product_code__icontains=query)
+                | Q(category__name__icontains=query)
+            )
+        if status:
+            products = products.filter(status=status)
     page = Paginator(products, 20).get_page(request.GET.get("page"))
-    return render(request, "dashboard/products.html", {"page": page})
+    return render(request, "dashboard/products.html", {"page": page, "filters": filters})
 
 
 def save_product(form):

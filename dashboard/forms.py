@@ -62,6 +62,14 @@ class OrderFilters(forms.Form):
     date = forms.DateField(required=False, input_formats=["%Y-%m-%d"], widget=forms.DateInput(attrs={"type": "date"}))
 
 
+class ProductFilters(forms.Form):
+    q = forms.CharField(
+        label="Search fabrics", max_length=150, required=False,
+        widget=forms.TextInput(attrs={"placeholder": "Fabric name, code or category"}),
+    )
+    status = forms.ChoiceField(required=False, choices=[("", "All statuses"), *Product.Status.choices])
+
+
 class StatusForm(forms.Form):
     expected = forms.ChoiceField(choices=Order.Status, widget=forms.HiddenInput)
     status = forms.ChoiceField(label="Next status")

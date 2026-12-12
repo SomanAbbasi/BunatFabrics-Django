@@ -1,0 +1,5 @@
+<form method="get" class="panel filter-form" role="search">
+    {{ filters.as_div }}
+    <button class="button">{% include "includes/icon.html" with name="search" only %} Filter</button>
+    {% if request.GET.q or request.GET.status or request.GET.date %}<a href="{% url clear_url %}">Clear filters</a>{% endif %}
+</form>

@@ -6,7 +6,7 @@
 <div class="panel management-form">
     <form method="post" class="stack" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
         {% csrf_token %}
-        {{ form.as_div }}
+        {% include "includes/form_fields.html" %}
         <button class="button">Save changes</button>
     </form>
 </div>

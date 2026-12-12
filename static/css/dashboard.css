@@ -1,0 +1,67 @@
+.dashboard-layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+.dashboard-nav {
+    display: grid; gap: .3rem; padding: .65rem; border-radius: .9rem;
+    background: #203a2e; color: #fff; box-shadow: var(--shadow);
+}
+.dashboard-nav-title { padding: .45rem .55rem; color: #dce9dd; font-size: .86rem; }
+.dashboard-nav a { display: flex; align-items: center; gap: .55rem; padding: .59rem .65rem; border-radius: .55rem; color: inherit; text-decoration: none; }
+.dashboard-nav a:hover { background: #2e4d3e; }
+.dashboard-nav a[aria-current] { background: #e6efe3; color: var(--accent-dark); font-weight: 750; }
+.dashboard-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; min-width: 0; }
+.dashboard-content > .page-heading, .dashboard-content > h1 { margin: 0; }
+.dashboard-content .pagination { margin-top: 0; }
+
+.section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; margin-bottom: .65rem; }
+.section-heading h2, .section-heading p { margin: 0; }
+.section-heading a { display: inline-flex; align-items: center; gap: .38rem; white-space: nowrap; }
+.dashboard-sales .section-heading { align-items: start; }
+.period-options { display: flex; flex-wrap: wrap; gap: .2rem; padding: .2rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+.period-options a { padding: .32rem .52rem; border-radius: .38rem; text-decoration: none; font-size: .85rem; }
+.period-options a:hover, .period-options a[aria-current] { background: var(--accent-soft); color: var(--accent-dark); }
+.period-options a[aria-current] { font-weight: 750; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.metric { padding: .85rem; }
+.metric-icon { display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: .45rem; border-radius: .55rem; background: var(--accent-soft); color: var(--accent-dark); }
+.metric h3 { margin: 0 0 .18rem; font-size: .9rem; font-weight: 600; }
+.metric strong { display: block; font-size: clamp(1.1rem, 3vw, 1.6rem); line-height: 1.2; overflow-wrap: anywhere; }
+.metric small { font-weight: 600; font-size: .72em; color: var(--muted); }
+
+.review-panel { padding: .9rem 1.05rem; }
+.review-count { background: var(--gold); color: #614718; border-radius: 99rem; padding: .08rem .46rem; font-size: .8em; }
+.review-list { list-style: none; margin: 0; padding: 0; }
+.review-list li { border-top: 1px solid var(--line); }
+.review-list a {
+    display: grid; grid-template-columns: minmax(6rem, auto) minmax(0, 1fr) minmax(0, auto) auto;
+    align-items: center; gap: .55rem; padding: .65rem .35rem; color: var(--text); text-decoration: none;
+}
+.review-list a:hover { background: var(--accent-soft); }
+.review-list strong { color: var(--accent); }
+.review-list span { overflow-wrap: anywhere; }
+.review-empty { margin: 0; }
+
+.filter-form { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; padding: .8rem; }
+.filter-form > div { flex: 1 1 8rem; }
+.filter-form > div:has(input[type="text"]) { flex-basis: 13rem; }
+.filter-form > a { align-self: center; }
+.dashboard-content table tbody tr:hover { background: #f3f5ee; }
+.management-form, .swatch-manager { width: 100%; max-width: 42rem; }
+.swatch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .8rem; list-style: none; margin: 0; padding: 0; }
+.swatch-list img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; border-radius: .4rem; }
+.swatch-list form { padding-top: .25rem; }
+
+@media (max-width: 51rem) {
+    .dashboard-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .dashboard-nav { display: flex; flex-wrap: wrap; }
+    .dashboard-nav-title { display: none; }
+}
+
+@media (max-width: 32rem) {
+    .dashboard-nav { padding: .4rem; gap: .2rem; }
+    .dashboard-nav a { font-size: .86rem; padding: .4rem; gap: .3rem; }
+    .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric:last-child { grid-column: 1 / -1; }
+    .review-list a { grid-template-columns: minmax(0, 1fr) auto; }
+    .review-list span { grid-row: 2; }
+    .review-list time { grid-row: 2; grid-column: 2; }
+    .review-list .icon { justify-self: end; }
+}

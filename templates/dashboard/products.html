@@ -3,9 +3,10 @@
 {% block dashboard_content %}
 <header class="page-heading">
     <h1>Fabrics</h1>
-    <a class="button" href="{% url 'dashboard:product_add' %}">Add fabric</a>
+    <a class="button" href="{% url 'dashboard:product_add' %}">{% include "includes/icon.html" with name="plus" only %} Add fabric</a>
 </header>
-<div class="panel table-panel">
+{% include "dashboard/filters.html" with clear_url="dashboard:products" %}
+<div class="panel table-panel" tabindex="0" role="region" aria-label="Fabric list">
     <table>
         <thead><tr><th>Fabric</th><th>Category</th><th>Price</th><th>Status</th></tr></thead>
         <tbody>
@@ -14,10 +15,10 @@
                     <td><a href="{% url 'dashboard:product_edit' product.pk %}">{{ product.title }}</a><br><span class="muted">{{ product.product_code }}</span></td>
                     <td>{{ product.category.name }}{% if not product.category.is_active %} <span class="muted">(hidden)</span>{% endif %}</td>
                     <td>PKR {{ product.price_pkr|floatformat:2 }} / {{ product.unit }}</td>
-                    <td><span class="status">{{ product.get_status_display }}</span></td>
+                    <td><span class="status {{ product.status }}">{{ product.get_status_display }}</span></td>
                 </tr>
             {% empty %}
-                <tr><td colspan="4">No fabrics yet.</td></tr>
+                <tr><td colspan="4">No fabrics match this view.</td></tr>
             {% endfor %}
         </tbody>
     </table>

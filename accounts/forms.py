@@ -7,7 +7,7 @@ from .models import User
 class LoginForm(AuthenticationForm):
     username = forms.EmailField(
         label="Email", max_length=254,
-        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+        widget=forms.EmailInput(attrs={"autocomplete": "username"}),
     )
     error_messages = {
         "invalid_login": "The email or password is incorrect.",

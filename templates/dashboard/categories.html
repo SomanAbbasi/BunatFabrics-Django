@@ -3,9 +3,9 @@
 {% block dashboard_content %}
 <header class="page-heading">
     <h1>Categories</h1>
-    <a class="button" href="{% url 'dashboard:category_add' %}">Add category</a>
+    <a class="button" href="{% url 'dashboard:category_add' %}">{% include "includes/icon.html" with name="plus" only %} Add category</a>
 </header>
-<div class="panel table-panel">
+<div class="panel table-panel" tabindex="0" role="region" aria-label="Category list">
     <table>
         <thead><tr><th>Name</th><th>Slug</th><th>Fabrics</th><th>Visibility</th></tr></thead>
         <tbody>
@@ -14,7 +14,7 @@
                     <td><a href="{% url 'dashboard:category_edit' category.pk %}">{{ category.name }}</a></td>
                     <td>{{ category.slug }}</td>
                     <td>{{ category.product_count }}</td>
-                    <td>{{ category.is_active|yesno:"Visible,Hidden" }}</td>
+                    <td><span class="status {{ category.is_active|yesno:'published,draft' }}">{{ category.is_active|yesno:"Visible,Hidden" }}</span></td>
                 </tr>
             {% empty %}
                 <tr><td colspan="4">No categories yet.</td></tr>

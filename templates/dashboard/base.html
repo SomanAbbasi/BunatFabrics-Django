@@ -1,14 +1,17 @@
 {% extends "base.html" %}
+{% load static %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
 {% block content %}
 <div class="dashboard-layout">
     <nav class="dashboard-nav" aria-label="Staff dashboard">
-        <a href="{% url 'dashboard:overview' %}" {% if request.resolver_match.url_name == "overview" %}aria-current="page"{% endif %}>Overview</a>
+        <div class="dashboard-nav-title">Staff workspace</div>
+        <a href="{% url 'dashboard:overview' %}" {% if request.resolver_match.url_name == "overview" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="grid" only %} Overview</a>
         {% url 'dashboard:orders' as orders_url %}
-        <a href="{{ orders_url }}" {% if orders_url in request.path %}aria-current="true"{% endif %}>Orders</a>
+        <a href="{{ orders_url }}" {% if orders_url in request.path %}aria-current="true"{% endif %}>{% include "includes/icon.html" with name="package" only %} Orders</a>
         {% url 'dashboard:products' as products_url %}
-        <a href="{{ products_url }}" {% if products_url in request.path %}aria-current="true"{% endif %}>Fabrics</a>
+        <a href="{{ products_url }}" {% if products_url in request.path %}aria-current="true"{% endif %}>{% include "includes/icon.html" with name="fabric" only %} Fabrics</a>
         {% url 'dashboard:categories' as categories_url %}
-        <a href="{{ categories_url }}" {% if categories_url in request.path %}aria-current="true"{% endif %}>Categories</a>
+        <a href="{{ categories_url }}" {% if categories_url in request.path %}aria-current="true"{% endif %}>{% include "includes/icon.html" with name="layers" only %} Categories</a>
     </nav>
     <div class="dashboard-content">
         {% block dashboard_content %}{% endblock %}

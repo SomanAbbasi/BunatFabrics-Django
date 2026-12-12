@@ -11,7 +11,7 @@
                     <tr>
                         <td><a href="{% url 'orders:detail' order.pk %}">{{ order.number }}</a></td>
                         <td>{{ order.created_at|date:"j M Y" }}</td>
-                        <td><span class="status">{{ order.get_status_display }}</span></td>
+                        <td><span class="status {{ order.status }}">{{ order.get_status_display }}</span></td>
                         <td>PKR {{ order.subtotal_pkr|floatformat:2 }}</td>
                     </tr>
                 {% endfor %}

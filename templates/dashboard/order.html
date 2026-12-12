@@ -4,22 +4,22 @@
 <p><a href="{% url 'dashboard:orders' %}">Back to orders</a></p>
 <header class="page-heading">
     <h1>{{ order.number }}</h1>
-    <span class="status">{{ order.get_status_display }}</span>
+    <span class="status {{ order.status }}">{{ order.get_status_display }}</span>
 </header>
 <p>{{ order.customer.email }} · {{ order.created_at|date:"j M Y, g:i a" }}</p>
 <div class="split-layout">
     {% include "orders/summary.html" %}
     {% include "orders/delivery.html" %}
-    {% include "orders/history.html" %}
     {% if can_update %}
         <section class="panel">
             <h2>Update fulfillment</h2>
             <form method="post" class="stack">
                 {% csrf_token %}
-                {{ form.as_div }}
+                {% include "includes/form_fields.html" %}
                 <button class="button">Update status</button>
             </form>
         </section>
     {% endif %}
+    {% include "orders/history.html" %}
 </div>
 {% endblock %}

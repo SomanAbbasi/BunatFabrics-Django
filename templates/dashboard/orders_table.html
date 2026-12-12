@@ -1,4 +1,4 @@
-<div class="panel table-panel">
+<div class="panel table-panel" tabindex="0" role="region" aria-label="Order list">
     <table>
         <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
         <tbody>
@@ -7,7 +7,7 @@
                     <td><a href="{% url 'dashboard:order_detail' order.pk %}">{{ order.number }}</a></td>
                     <td>{{ order.delivery_name }}</td>
                     <td>{{ order.created_at|date:"j M Y" }}</td>
-                    <td><span class="status">{{ order.get_status_display }}</span></td>
+                    <td><span class="status {{ order.status }}">{{ order.get_status_display }}</span></td>
                     <td>PKR {{ order.subtotal_pkr|floatformat:2 }}</td>
                 </tr>
             {% empty %}
