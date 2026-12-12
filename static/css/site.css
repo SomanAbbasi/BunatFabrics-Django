@@ -124,6 +124,6 @@ tbody tr:last-child td { border-bottom: 0; }
 td, dd, .plain-list { overflow-wrap: anywhere; }
 
 @media (max-width: 48rem) {
-    .dashboard-layout { grid-template-columns: 1fr; gap: 1rem; }
+    .dashboard-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .dashboard-nav { display: flex; flex-wrap: wrap; }
 }
