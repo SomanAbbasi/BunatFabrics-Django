@@ -1,0 +1,12 @@
+<section class="panel">
+    <h2>Order history</h2>
+    <ol class="plain-list">
+        {% for change in order.history.all %}
+            <li>
+                <strong>{{ change.get_new_status_display }}</strong>
+                <span class="muted">{{ change.created_at|date:"j M Y, g:i a" }}{% if user.is_staff %} · {{ change.staff_name }}{% endif %}</span>
+            </li>
+        {% endfor %}
+        <li><strong>Order placed</strong> <span class="muted">{{ order.created_at|date:"j M Y, g:i a" }}</span></li>
+    </ol>
+</section>

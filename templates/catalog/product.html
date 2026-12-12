@@ -22,7 +22,13 @@
             {% if product.width_inch %}<dt>Width</dt><dd>{{ product.width_inch }} inches</dd>{% endif %}
             {% if product.weight_gsm %}<dt>Weight</dt><dd>{{ product.weight_gsm }} GSM</dd>{% endif %}
         </dl>
-        {% block purchase %}{% endblock %}
+        {% if not user.is_staff %}
+            <form method="post" action="{% url 'orders:add' product.pk %}" class="purchase-form">
+                {% csrf_token %}
+                <div>{{ quantity_form.quantity.label_tag }}{{ quantity_form.quantity }}</div>
+                <button class="button">Add to cart</button>
+            </form>
+        {% endif %}
     </div>
 </article>
 {% endblock %}

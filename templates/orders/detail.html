@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ order.number }} | Bunat Fabrics{% endblock %}
+{% block content %}
+<p><a href="{% url 'orders:list' %}">Back to my orders</a></p>
+{% if placed %}<p class="notice" role="status">Your order has been placed.</p>{% endif %}
+<h1>{{ order.number }}</h1>
+<p><span class="status">{{ order.get_status_display }}</span></p>
+<div class="split-layout">
+    {% include "orders/summary.html" %}
+    {% include "orders/delivery.html" %}
+    {% include "orders/history.html" %}
+</div>
+{% endblock %}

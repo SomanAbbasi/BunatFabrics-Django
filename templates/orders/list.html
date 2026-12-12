@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My orders | Bunat Fabrics{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% if page.object_list %}
+    <div class="panel table-panel">
+        <table>
+            <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
+            <tbody>
+                {% for order in page %}
+                    <tr>
+                        <td><a href="{% url 'orders:detail' order.pk %}">{{ order.number }}</a></td>
+                        <td>{{ order.created_at|date:"j M Y" }}</td>
+                        <td><span class="status">{{ order.get_status_display }}</span></td>
+                        <td>PKR {{ order.subtotal_pkr|floatformat:2 }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "pagination.html" %}
+{% else %}
+    <p>You haven’t placed an order yet.</p>
+    <a class="button" href="{% url 'catalog:storefront' %}">Browse fabrics</a>
+{% endif %}
+{% endblock %}

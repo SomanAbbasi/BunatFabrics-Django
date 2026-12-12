@@ -1,0 +1,6 @@
+<section class="panel">
+    <h2>Delivery</h2>
+    <p>{{ order.delivery_name }}<br>{{ order.phone }}</p>
+    <p>{{ order.address|linebreaksbr }}<br>{{ order.city }}</p>
+    <p>{{ order.get_payment_method_display }}</p>
+</section>

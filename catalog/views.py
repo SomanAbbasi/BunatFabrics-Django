@@ -4,6 +4,8 @@ from django.db.models import Case, Q, Value, When
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 
+from orders.forms import QuantityForm
+
 from .models import published_products
 
 
@@ -29,4 +31,4 @@ def storefront(request):
 @require_safe
 def product_detail(request, pk):
     product = get_object_or_404(published_products().select_related("category").prefetch_related("images"), pk=pk)
-    return render(request, "catalog/product.html", {"product": product})
+    return render(request, "catalog/product.html", {"product": product, "quantity_form": QuantityForm()})

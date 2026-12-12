@@ -58,7 +58,7 @@ def signup(request):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def sign_in(request):
-    fallback = reverse("accounts:profile")
+    fallback = reverse("orders:list")
     if request.user.is_authenticated:
         return redirect(next_page(request, fallback))
     form = LoginForm(request, request.POST if request.method == "POST" else None)

@@ -1,0 +1,12 @@
+<section class="panel">
+    <h2>Fabrics</h2>
+    <ul class="plain-list">
+        {% for item in order.items.all %}
+            <li>
+                <strong>{{ item.title }}</strong> <span class="muted">{{ item.product_code }}</span><br>
+                {{ item.quantity }} {{ item.unit }} × PKR {{ item.unit_price_pkr|floatformat:2 }} · PKR {{ item.line_total|floatformat:2 }}
+            </li>
+        {% endfor %}
+    </ul>
+    <strong>Subtotal · PKR {{ order.subtotal_pkr|floatformat:2 }}</strong>
+</section>
