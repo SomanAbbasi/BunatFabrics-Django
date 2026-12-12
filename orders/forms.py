@@ -18,7 +18,7 @@ class CheckoutForm(forms.Form):
         widget=forms.Textarea(attrs={"autocomplete": "street-address", "rows": 3}),
     )
     city = forms.CharField(max_length=80, widget=forms.TextInput(attrs={"autocomplete": "address-level2"}))
-    payment_method = forms.ChoiceField(choices=[("", "Choose payment method"), *Order.Payment.choices])
+    payment_method = forms.ChoiceField(choices=[("", "Choose payment method")] + Order.Payment.choices)
     checkout_key = forms.UUIDField(widget=forms.HiddenInput)
     quote = forms.CharField(max_length=64, widget=forms.HiddenInput)
 

@@ -1,14 +1,12 @@
-from functools import wraps
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from accounts.permissions import require_customer
 from catalog.models import published_products
 
 from .cart import (
@@ -16,17 +14,6 @@ from .cart import (
 )
 from .forms import CheckoutForm, QuantityForm
 from .models import Order, OrderItem
-
-
-def customer_required(view):
-    @login_required
-    @wraps(view)
-    def checked(request, *args, **kwargs):
-        if request.user.is_staff:
-            raise PermissionDenied("Sign in with a customer account to place or view orders.")
-        return view(request, *args, **kwargs)
-
-    return checked
 
 
 @require_safe
@@ -61,70 +48,77 @@ def add_to_cart(request, pk):
 def update_cart(request, pk):
     items = read_cart(request.session)
     key = str(pk)
+    if key not in items:
+        return redirect("orders:cart")
+
     if request.POST.get("action") == "remove":
-        if key in items:
-            del items[key]
-            save_cart(request.session, items)
-    elif key in items:
+        del items[key]
+    else:
         form = QuantityForm(request.POST)
-        if form.is_valid():
-            items[key] = form.cleaned_data["quantity"]
-            save_cart(request.session, items)
-        else:
+        if not form.is_valid():
             messages.error(request, form.errors["quantity"][0])
+            return redirect("orders:cart")
+        items[key] = form.cleaned_data["quantity"]
+    save_cart(request.session, items)
     return redirect("orders:cart")
 
 
-def create_order(customer, session, data):
+def create_order(customer, session, details):
     with transaction.atomic():
-        order = customer.orders.filter(checkout_key=data["checkout_key"]).first()
+        order = customer.orders.filter(checkout_key=details["checkout_key"]).first()
         if order:
             return order
-        if str(data["checkout_key"]) != session.get(CHECKOUT_KEY):
+        if str(details["checkout_key"]) != session.get(CHECKOUT_KEY):
             return None
 
         lines = cart_lines(session)
-        if not lines or not constant_time_compare(data["quote"], quote_for(lines)):
+        if not lines or not constant_time_compare(details["quote"], quote_for(lines)):
             return None
 
         order = Order.objects.create(
             customer=customer,
-            checkout_key=data["checkout_key"],
+            checkout_key=details["checkout_key"],
             delivery_name=customer.get_full_name() or customer.email[:150],
-            phone=data["phone"],
-            address=data["address"],
-            city=data["city"],
-            payment_method=data["payment_method"],
+            phone=details["phone"],
+            address=details["address"],
+            city=details["city"],
+            payment_method=details["payment_method"],
         )
-        OrderItem.objects.bulk_create([
-            OrderItem(
-                order=order, product=line.product, product_code=line.product.product_code,
-                title=line.product.title, unit=line.product.unit, unit_price_pkr=line.product.price_pkr,
-                quantity=line.quantity,
-            )
-            for line in lines
-        ])
+        items = []
+        for line in lines:
+            product = line["product"]
+            items.append(OrderItem(
+                order=order,
+                product=product,
+                product_code=product.product_code,
+                title=product.title,
+                unit=product.unit,
+                unit_price_pkr=product.price_pkr,
+                quantity=line["quantity"],
+            ))
+        OrderItem.objects.bulk_create(items)
         return order
 
 
-@customer_required
+@login_required
 @require_http_methods(["GET", "POST"])
 def checkout(request):
+    require_customer(request.user)
     posted = request.method == "POST"
-    if posted:
-        form = CheckoutForm(request.POST)
-        if form.is_valid():
-            try:
-                order = create_order(request.user, request.session, form.cleaned_data)
-            except OperationalError:
-                messages.error(request, "The order could not be saved. Try again.")
-            else:
-                if order:
-                    if str(order.checkout_key) == request.session.get(CHECKOUT_KEY):
-                        clear_cart(request.session)
-                    return redirect("orders:success", pk=order.pk)
+    form = CheckoutForm(request.POST if posted else None)
+    if form.is_valid():
+        try:
+            order = create_order(request.user, request.session, form.cleaned_data)
+        except OperationalError:
+            messages.error(request, "The order could not be saved. Try again.")
+        else:
+            if order is None:
                 messages.error(request, "Your cart changed. Review your order and submit again.")
                 return redirect("orders:checkout")
+
+            if str(order.checkout_key) == request.session.get(CHECKOUT_KEY):
+                clear_cart(request.session)
+            return redirect("orders:success", pk=order.pk)
 
     lines = cart_lines(request.session, prune=True)
     if not lines:
@@ -137,22 +131,18 @@ def checkout(request):
     })
 
 
-@customer_required
+@login_required
 @require_safe
 def order_list(request):
+    require_customer(request.user)
     page = Paginator(request.user.orders.prefetch_related("items"), 10).get_page(request.GET.get("page"))
     return render(request, "orders/list.html", {"page": page})
 
 
-@customer_required
+@login_required
 @require_safe
-def order_detail(request, pk):
-    order = get_object_or_404(request.user.orders.prefetch_related("items", "history"), pk=pk)
-    return render(request, "orders/detail.html", {"order": order})
-
-
-@customer_required
-@require_safe
-def success(request, pk):
-    order = get_object_or_404(request.user.orders.prefetch_related("items"), pk=pk)
-    return render(request, "orders/detail.html", {"order": order, "placed": True})
+def order_detail(request, pk, placed=False):
+    require_customer(request.user)
+    orders = request.user.orders.prefetch_related("items", "history")
+    order = get_object_or_404(orders, pk=pk)
+    return render(request, "orders/detail.html", {"order": order, "placed": placed})

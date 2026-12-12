@@ -45,10 +45,6 @@ class ProfileForm(forms.ModelForm):
         model = User
         fields = ("first_name", "email")
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.saved_email = self.instance.email
-
     def clean_email(self):
         return available_email(self.cleaned_data["email"], self.instance)
 

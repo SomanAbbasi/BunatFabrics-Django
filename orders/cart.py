@@ -1,24 +1,13 @@
-from dataclasses import dataclass
 from decimal import Decimal
 from uuid import uuid4
 
 from django.utils.crypto import salted_hmac
 
-from catalog.models import Product, published_products
+from catalog.models import published_products
 
 MAX_QUANTITY = 1_000_000
 CART_KEY = "cart"
 CHECKOUT_KEY = "checkout_key"
-
-
-@dataclass
-class CartLine:
-    product: Product
-    quantity: int
-
-    @property
-    def total(self):
-        return self.product.price_pkr * self.quantity
 
 
 def read_cart(session):
@@ -41,26 +30,33 @@ def clear_cart(session):
     session.pop(CHECKOUT_KEY, None)
 
 
-def cart_lines(session, *, prune=False):
+def cart_lines(session, prune=False):
     cart = read_cart(session)
     products = published_products().in_bulk(cart.keys())
-    lines = [
-        CartLine(products[int(pk)], quantity)
-        for pk, quantity in cart.items()
-        if int(pk) in products
-    ]
+    lines = []
+    for product_id, quantity in cart.items():
+        product = products.get(int(product_id))
+        if product is not None:
+            lines.append({
+                "product": product,
+                "quantity": quantity,
+                "total": product.price_pkr * quantity,
+            })
+
     if prune and len(lines) != len(cart):
-        save_cart(session, {str(line.product.pk): line.quantity for line in lines})
+        remaining = {str(line["product"].pk): line["quantity"] for line in lines}
+        save_cart(session, remaining)
     return lines
 
 
 def subtotal(lines):
-    return sum((line.total for line in lines), Decimal("0.00"))
+    return sum((line["total"] for line in lines), Decimal("0.00"))
 
 
 def quote_for(lines):
-    prices = [
-        f"{line.product.pk}:{line.product.price_pkr}:{line.product.unit}:{line.quantity}"
-        for line in lines
-    ]
+    prices = []
+    for line in lines:
+        product = line["product"]
+        quantity = line["quantity"]
+        prices.append(f"{product.pk}:{product.price_pkr}:{product.unit}:{quantity}")
     return salted_hmac("orders.checkout-quote", "|".join(prices), algorithm="sha256").hexdigest()

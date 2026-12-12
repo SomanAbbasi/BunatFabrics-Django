@@ -87,12 +87,18 @@ def email_change_proof(user):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def profile(request):
-    account = User.objects.get(pk=request.user.pk) if request.method == "POST" else request.user
-    form = ProfileForm(request.POST if request.method == "POST" else None, instance=account)
+    if request.method == "POST":
+        account = User.objects.get(pk=request.user.pk)
+        form = ProfileForm(request.POST, instance=account)
+    else:
+        account = request.user
+        form = ProfileForm(instance=account)
+
+    old_email = account.email
     if form.is_valid():
         user = form.save(commit=False)
-        new_email = user.email
-        user.email = form.saved_email
+        new_email = form.cleaned_data["email"]
+        user.email = old_email
         user.save(update_fields=["first_name"])
         if new_email != user.email:
             token = signing.dumps(
