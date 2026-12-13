@@ -17,21 +17,22 @@ def next_statuses(status):
 
 
 def change_status(order_id, staff, data):
-    previous = data["expected"]
-    status = data["status"]
-    if status not in TRANSITIONS.get(previous, ()):
+    expected_status = data["expected"]
+    new_status = data["status"]
+    if new_status not in TRANSITIONS.get(expected_status, ()):
         return False
 
     with transaction.atomic():
-        updated = Order.objects.filter(pk=order_id, status=previous).update(
-            status=status,
+        # Another staff member may have updated this order since the form opened.
+        updated = Order.objects.filter(pk=order_id, status=expected_status).update(
+            status=new_status,
             tracking_number=data["tracking_number"],
             dispatch_notes=data["dispatch_notes"],
         )
         if not updated:
             return False
         StatusChange.objects.create(
-            order_id=order_id, old_status=previous, new_status=status,
+            order_id=order_id, old_status=expected_status, new_status=new_status,
             changed_by=staff, staff_name=staff.get_full_name() or staff.email,
         )
     return True

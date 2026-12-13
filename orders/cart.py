@@ -30,7 +30,7 @@ def clear_cart(session):
     session.pop(CHECKOUT_KEY, None)
 
 
-def cart_lines(session, prune=False):
+def cart_lines(session, remove_unavailable=False):
     cart = read_cart(session)
     products = published_products().in_bulk(cart.keys())
     lines = []
@@ -43,7 +43,7 @@ def cart_lines(session, prune=False):
                 "total": product.price_pkr * quantity,
             })
 
-    if prune and len(lines) != len(cart):
+    if remove_unavailable and len(lines) != len(cart):
         remaining = {str(line["product"].pk): line["quantity"] for line in lines}
         save_cart(session, remaining)
     return lines
@@ -54,6 +54,7 @@ def subtotal(lines):
 
 
 def quote_for(lines):
+    # The signature lets checkout detect changes to the prices or quantities shown.
     prices = []
     for line in lines:
         product = line["product"]

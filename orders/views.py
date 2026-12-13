@@ -1,9 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import OperationalError, transaction
+from django.db import OperationalError
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.crypto import constant_time_compare
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from accounts.permissions import require_customer
@@ -12,13 +11,13 @@ from catalog.models import published_products
 from .cart import (
     CHECKOUT_KEY, MAX_QUANTITY, cart_lines, checkout_key, clear_cart, quote_for, read_cart, save_cart, subtotal,
 )
+from .checkout import place_order
 from .forms import CheckoutForm, QuantityForm
-from .models import Order, OrderItem
 
 
 @require_safe
 def cart(request):
-    lines = cart_lines(request.session, prune=True)
+    lines = cart_lines(request.session, remove_unavailable=True)
     return render(request, "orders/cart.html", {
         "lines": lines, "subtotal": subtotal(lines), "max_quantity": MAX_QUANTITY,
     })
@@ -63,52 +62,14 @@ def update_cart(request, pk):
     return redirect("orders:cart")
 
 
-def create_order(customer, session, details):
-    with transaction.atomic():
-        order = customer.orders.filter(checkout_key=details["checkout_key"]).first()
-        if order:
-            return order
-        if str(details["checkout_key"]) != session.get(CHECKOUT_KEY):
-            return None
-
-        lines = cart_lines(session)
-        if not lines or not constant_time_compare(details["quote"], quote_for(lines)):
-            return None
-
-        order = Order.objects.create(
-            customer=customer,
-            checkout_key=details["checkout_key"],
-            delivery_name=customer.get_full_name() or customer.email[:150],
-            phone=details["phone"],
-            address=details["address"],
-            city=details["city"],
-            payment_method=details["payment_method"],
-        )
-        items = []
-        for line in lines:
-            product = line["product"]
-            items.append(OrderItem(
-                order=order,
-                product=product,
-                product_code=product.product_code,
-                title=product.title,
-                unit=product.unit,
-                unit_price_pkr=product.price_pkr,
-                quantity=line["quantity"],
-            ))
-        OrderItem.objects.bulk_create(items)
-        return order
-
-
 @login_required
 @require_http_methods(["GET", "POST"])
 def checkout(request):
     require_customer(request.user)
-    posted = request.method == "POST"
-    form = CheckoutForm(request.POST if posted else None)
-    if form.is_valid():
+    form = CheckoutForm(request.POST) if request.method == "POST" else None
+    if form is not None and form.is_valid():
         try:
-            order = create_order(request.user, request.session, form.cleaned_data)
+            order = place_order(request.user, request.session, form.cleaned_data)
         except OperationalError:
             messages.error(request, "The order could not be saved. Try again.")
         else:
@@ -120,11 +81,11 @@ def checkout(request):
                 clear_cart(request.session)
             return redirect("orders:success", pk=order.pk)
 
-    lines = cart_lines(request.session, prune=True)
+    lines = cart_lines(request.session, remove_unavailable=True)
     if not lines:
         messages.error(request, "Add a fabric before checking out.")
         return redirect("orders:cart")
-    if not posted:
+    if form is None:
         form = CheckoutForm(initial={"checkout_key": checkout_key(request.session), "quote": quote_for(lines)})
     return render(request, "orders/checkout.html", {
         "form": form, "lines": lines, "subtotal": subtotal(lines),
