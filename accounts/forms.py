@@ -35,21 +35,23 @@ class SignupForm(UserCreationForm):
         return available_email(self.cleaned_data["email"])
 
 
-class ProfileForm(forms.ModelForm):
+class ProfileForm(forms.Form):
     first_name = forms.CharField(label="Name", max_length=150)
+    email = forms.EmailField(label="Email address", max_length=254)
     current_password = forms.CharField(
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})
     )
 
-    class Meta:
-        model = User
-        fields = ("first_name", "email")
+    def __init__(self, user, data=None):
+        self.user = user
+        initial = {"first_name": user.first_name, "email": user.email}
+        super().__init__(data, initial=initial)
 
     def clean_email(self):
-        return available_email(self.cleaned_data["email"], self.instance)
+        return available_email(self.cleaned_data["email"], self.user)
 
     def clean_current_password(self):
         password = self.cleaned_data["current_password"]
-        if not self.instance.check_password(password):
+        if not self.user.check_password(password):
             raise forms.ValidationError("Enter your current password.")
         return password
