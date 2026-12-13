@@ -20,20 +20,22 @@ def storefront(request):
         )
 
     products = products.order_by("category__name", "category_id", "title", "pk")
-    categories = {}
+    products_by_category = {}
+    search_code = query.lower()
     exact_category = None
     for product in products:
-        category_products = categories.setdefault(product.category, [])
-        if product.product_code.lower() == query.lower():
+        category_products = products_by_category.setdefault(product.category, [])
+        if product.product_code.lower() == search_code:
             category_products.insert(0, product)
             exact_category = product.category
         else:
             category_products.append(product)
 
+    # An exact code match puts its category first.
     groups = []
     if exact_category is not None:
-        groups.append((exact_category, categories.pop(exact_category)))
-    groups.extend(categories.items())
+        groups.append((exact_category, products_by_category.pop(exact_category)))
+    groups.extend(products_by_category.items())
     return render(request, "catalog/index.html", {"groups": groups, "query": query})
 
 

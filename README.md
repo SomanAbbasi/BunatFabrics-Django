@@ -38,9 +38,11 @@ To try checkout, sign out of the staff account and create a customer account. Ba
 
 Start with `urls.py` to find a page, then follow it to the view function. Django models and forms use classes to declare database fields and validation rules. The view functions handle requests and choose what page to render.
 
-### Where a fabric comes from
+### Follow a request
 
-`catalog/staff_views.py` receives the staff form. `catalog/forms.py` checks the input, then the view saves the fabric to SQLite and any uploaded swatches to `media/swatches/`. `catalog/views.py` reads published fabrics from visible categories and sends them to the storefront template.
+- **Add a fabric.** `catalog/staff_views.py` receives the staff form. `catalog/forms.py` checks the input. The view saves the fabric to SQLite and uploads swatches to `media/swatches/`. `catalog/views.py` displays published fabrics from visible categories.
+- **Place an order.** `orders/cart.py` tracks products and quantities in the browser session. `orders/views.py` handles the checkout form, and `orders/checkout.py` saves the order and its items together.
+- **Manage an account.** `accounts/views.py` handles sign-in and profile edits. `accounts/security_views.py` contains the password pages and email confirmation.
 
 ## Checks
 

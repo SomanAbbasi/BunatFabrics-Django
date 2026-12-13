@@ -1,4 +1,3 @@
-from functools import partial
 from uuid import uuid4
 
 from django.contrib import messages
@@ -67,28 +66,6 @@ def product_list(request):
     return render(request, "dashboard/products.html", {"page": page, "filters": filters})
 
 
-def save_product(form):
-    product = form.save(commit=False)
-    swatches = form.cleaned_data["swatches"]
-    uploaded_files = []
-    try:
-        with transaction.atomic():
-            existing_count = product.images.count() if product.pk else 0
-            if existing_count + len(swatches) > MAX_IMAGES:
-                raise ValidationError(f"A fabric can have up to {MAX_IMAGES} swatches.")
-            product.save()
-            for swatch in swatches:
-                image = ProductImage(product=product)
-                extension = IMAGE_EXTENSIONS[swatch.image.format]
-                image.file.save(f"{uuid4().hex}.{extension}", swatch, save=False)
-                uploaded_files.append(image.file.name)
-                image.save()
-    except Exception:
-        for name in uploaded_files:
-            default_storage.delete(name)
-        raise
-
-
 @login_required
 @require_http_methods(["GET", "POST"])
 def product_edit(request, pk=None):
@@ -128,8 +105,36 @@ def remove_image(request, pk, image_pk):
     require_staff(request.user)
     with transaction.atomic():
         image = get_object_or_404(ProductImage, pk=image_pk, product_id=pk)
-        file = image.file
         image.delete()
-        transaction.on_commit(partial(file.delete, save=False), robust=True)
+
+        def delete_uploaded_file():
+            image.file.delete(save=False)
+
+        # Remove the file after the database confirms the deletion.
+        transaction.on_commit(delete_uploaded_file, robust=True)
     messages.success(request, "Swatch removed.")
     return redirect("dashboard:product_edit", pk=pk)
+
+
+def save_product(form):
+    product = form.save(commit=False)
+    swatches = form.cleaned_data["swatches"]
+    uploaded_files = []
+    try:
+        with transaction.atomic():
+            existing_count = product.images.count() if product.pk else 0
+            if existing_count + len(swatches) > MAX_IMAGES:
+                raise ValidationError(f"A fabric can have up to {MAX_IMAGES} swatches.")
+            product.save()
+            for swatch in swatches:
+                image = ProductImage(product=product)
+                extension = IMAGE_EXTENSIONS[swatch.image.format]
+                filename = f"{uuid4().hex}.{extension}"
+                image.file.save(filename, swatch, save=False)
+                uploaded_files.append(image.file.name)
+                image.save()
+    except Exception:
+        # A database rollback leaves uploaded files on disk.
+        for name in uploaded_files:
+            default_storage.delete(name)
+        raise
