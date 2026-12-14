@@ -11,7 +11,14 @@
         <tbody>
             {% for category in page %}
                 <tr>
-                    <td><a href="{% url 'dashboard:category_edit' category.pk %}">{{ category.name }}</a></td>
+                    <td>
+                        <a class="catalog-list-entry" href="{% url 'dashboard:category_edit' category.pk %}">
+                            {% if category.cover_image %}
+                                <img src="{{ category.cover_image.url }}" alt="" loading="lazy" width="56" height="56">
+                            {% endif %}
+                            <span>{{ category.name }}</span>
+                        </a>
+                    </td>
                     <td>{{ category.slug }}</td>
                     <td>{{ category.product_count }}</td>
                     <td><span class="status {{ category.is_active|yesno:'published,draft' }}">{{ category.is_active|yesno:"Visible,Hidden" }}</span></td>

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -11,10 +12,12 @@ from .models import Order
 
 
 class CheckoutTests(TestCase):
+    password = "example-password-1"
+
     @classmethod
     def setUpTestData(cls):
         cls.customer = get_user_model().objects.create_user(
-            email="buyer@example.com", password="example-password-1", first_name="Fabric Buyer"
+            email=f"{uuid4()}@example.test", password=cls.password, first_name="Fabric Buyer"
         )
         cls.category = Category.objects.create(name="Silk", slug="silk")
         cls.product = Product.objects.create(
@@ -58,7 +61,7 @@ class CheckoutTests(TestCase):
             f"{reverse('accounts:login')}?next={reverse('orders:checkout')}",
         )
         self.assertRedirects(self.client.post(reverse("accounts:login"), {
-            "username": "Buyer@EXAMPLE.COM", "password": "example-password-1",
+            "username": self.customer.email.upper(), "password": self.password,
             "next": reverse("orders:checkout"),
         }), reverse("orders:checkout"))
         data = self.checkout_data()
@@ -75,7 +78,7 @@ class CheckoutTests(TestCase):
         Product.objects.filter(pk=self.product.pk).update(title="Renamed", price_pkr="20.00")
         self.assertContains(self.client.get(success), "Soft Silk")
         self.assertContains(self.client.get(success), "37.05")
-        other = get_user_model().objects.create_user(email="other@example.com")
+        other = get_user_model().objects.create_user(email=f"{uuid4()}@example.test")
         self.client.force_login(other)
         self.assertEqual(self.client.get(success).status_code, 404)
         self.assertEqual(self.client.get(reverse("orders:detail", args=[order.pk])).status_code, 404)

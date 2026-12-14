@@ -4,6 +4,9 @@
 <p><a href="{% url back_url %}">Back to list</a></p>
 <h1>{{ title }}</h1>
 <div class="panel management-form">
+    {% if cover_url %}
+        <img class="category-preview" src="{{ cover_url }}" alt="Current category cover">
+    {% endif %}
     <form method="post" class="stack" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
         {% csrf_token %}
         {% include "includes/form_fields.html" %}

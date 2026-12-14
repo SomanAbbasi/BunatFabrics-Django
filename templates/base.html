@@ -27,7 +27,7 @@
                         <a class="nav-action" href="{% url 'dashboard:overview' %}">{% include "includes/icon.html" with name="grid" only %}<span>Dashboard</span></a>
                     {% endif %}
                 {% else %}
-                    <a class="nav-action nav-catalog" href="{% url 'catalog:storefront' %}" {% if request.resolver_match.namespace == "catalog" %}aria-current="true"{% endif %}>Fabrics</a>
+                    <a class="nav-action" href="{% url 'catalog:storefront' %}" {% if request.resolver_match.namespace == "catalog" %}aria-current="true"{% endif %}>Fabrics</a>
                     <a class="nav-action" href="{% url 'orders:cart' %}" {% if request.resolver_match.url_name == "cart" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="cart" only %}<span>Cart</span></a>
                 {% endif %}
                 {% if user.is_authenticated %}

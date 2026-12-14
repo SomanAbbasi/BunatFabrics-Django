@@ -1,0 +1,57 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.guest-account {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 34rem;
+}
+
+.account-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    max-width: 58rem;
+    margin-inline: auto;
+}
+
+.account-card { padding: clamp(1.2rem, 5vw, 2.6rem); overflow-wrap: anywhere; }
+.account-card h1 { margin-bottom: 1.15rem; letter-spacing: -.02em; }
+.account-form { margin-top: 1rem; }
+.account-form > .button { width: 100%; }
+.account-form .notice { margin-bottom: 0; }
+.account-alternate { border-top: 1px solid var(--line); padding-top: 1rem; margin: 1.15rem 0 0; }
+.reset-link { justify-self: end; font-size: .92rem; }
+
+.account-nav { padding: .8rem; }
+.account-identity {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding-bottom: .65rem;
+    margin-bottom: .4rem;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+.account-identity .muted { display: block; font-size: .84rem; }
+.account-nav > a {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .57rem .65rem;
+    border-radius: .45rem;
+    color: var(--text);
+    text-decoration: none;
+}
+.account-nav a:hover, .account-nav a[aria-current] { background: var(--accent-soft); }
+
+@media (max-width: 42rem) {
+    .account-settings { grid-template-columns: minmax(0, 1fr); }
+    .account-nav > a { display: inline-flex; }
+}

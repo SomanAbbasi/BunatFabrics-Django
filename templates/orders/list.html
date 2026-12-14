@@ -3,7 +3,7 @@
 {% block content %}
 <h1>My orders</h1>
 {% if page.object_list %}
-    <div class="panel table-panel">
+    <div class="panel table-panel" tabindex="0" role="region" aria-label="My orders">
         <table>
             <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
             <tbody>

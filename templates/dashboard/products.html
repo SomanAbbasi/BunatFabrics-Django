@@ -12,7 +12,19 @@
         <tbody>
             {% for product in page %}
                 <tr>
-                    <td><a href="{% url 'dashboard:product_edit' product.pk %}">{{ product.title }}</a><br><span class="muted">{{ product.product_code }}</span></td>
+                    <td>
+                        <div class="catalog-list-entry">
+                            {% with image=product.images.all.0 %}
+                                {% if image %}
+                                    <img src="{{ image.file.url }}" alt="" loading="lazy" width="56" height="56">
+                                {% endif %}
+                            {% endwith %}
+                            <div>
+                                <a href="{% url 'dashboard:product_edit' product.pk %}">{{ product.title }}</a><br>
+                                <span class="muted">{{ product.product_code }}</span>
+                            </div>
+                        </div>
+                    </td>
                     <td>{{ product.category.name }}{% if not product.category.is_active %} <span class="muted">(hidden)</span>{% endif %}</td>
                     <td>PKR {{ product.price_pkr|floatformat:2 }} / {{ product.unit }}</td>
                     <td><span class="status {{ product.status }}">{{ product.get_status_display }}</span></td>

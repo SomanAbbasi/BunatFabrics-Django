@@ -44,7 +44,11 @@
 .filter-form > div:has(input[type="text"]) { flex-basis: 13rem; }
 .filter-form > a { align-self: center; }
 .dashboard-content table tbody tr:hover { background: #f3f5ee; }
+.catalog-list-entry { display: flex; align-items: center; gap: .65rem; }
+.catalog-list-entry img { flex: none; object-fit: cover; border-radius: .4rem; }
+.category-preview { width: min(100%, 18rem); aspect-ratio: 2 / 1; margin-bottom: 1rem; object-fit: cover; border-radius: .5rem; }
 .management-form, .swatch-manager { width: 100%; max-width: 42rem; }
+.management-form { overflow-wrap: anywhere; }
 .swatch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .8rem; list-style: none; margin: 0; padding: 0; }
 .swatch-list img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; border-radius: .4rem; }
 .swatch-list form { padding-top: .25rem; }

@@ -11,6 +11,7 @@ class Category(models.Model):
         RegexValidator(r"\A[a-z0-9]+(?:-[a-z0-9]+)*\Z", "Use lowercase letters, numbers, and single hyphens.")
     ])
     description = models.TextField(blank=True, validators=[MaxLengthValidator(5000)])
+    cover_image = models.ImageField(upload_to="categories/", max_length=200, blank=True)
     is_active = models.BooleanField("Visible", default=True)
 
     class Meta:

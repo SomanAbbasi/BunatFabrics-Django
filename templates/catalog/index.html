@@ -21,26 +21,33 @@
 {% for category, products in groups %}
     <section class="catalog-section" id="collection-{{ category.slug }}">
         <h2>{{ category.name }}</h2>
-        <div class="product-grid">
-            {% for product in products %}
-                <article class="product-card">
-                    <a href="{% url 'catalog:product_detail' product.pk %}">
-                        {% with image=product.images.all.0 %}
-                            {% if image %}
-                                <img src="{{ image.file.url }}" alt="" loading="lazy" width="320" height="240">
-                            {% else %}
-                                <div class="swatch-placeholder"></div>
-                            {% endif %}
-                        {% endwith %}
-                        <div class="product-card-body">
-                            <h3>{{ product.title }}</h3>
-                            <p class="muted">{{ product.product_code }}</p>
-                            <p><strong>PKR {{ product.price_pkr|floatformat:2 }}</strong> / {{ product.unit }}</p>
-                        </div>
-                    </a>
-                </article>
-            {% endfor %}
-        </div>
+        {% if category.cover_image %}
+            <img class="category-cover" src="{{ category.cover_image.url }}" alt="Cover for {{ category.name }}" loading="lazy">
+        {% endif %}
+        {% if products %}
+            <div class="product-grid">
+                {% for product in products %}
+                    <article class="product-card">
+                        <a href="{% url 'catalog:product_detail' product.pk %}">
+                            {% with image=product.images.all.0 %}
+                                {% if image %}
+                                    <img src="{{ image.file.url }}" alt="" loading="lazy" width="320" height="240">
+                                {% else %}
+                                    <div class="swatch-placeholder"></div>
+                                {% endif %}
+                            {% endwith %}
+                            <div class="product-card-body">
+                                <h3>{{ product.title }}</h3>
+                                <p class="muted">{{ product.product_code }}</p>
+                                <p><strong>PKR {{ product.price_pkr|floatformat:2 }}</strong> / {{ product.unit }}</p>
+                            </div>
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">No fabrics are listed in this collection yet.</p>
+        {% endif %}
     </section>
 {% empty %}
     <div class="panel empty-state">

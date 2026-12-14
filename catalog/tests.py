@@ -1,5 +1,6 @@
 from io import BytesIO
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -12,7 +13,7 @@ from .models import Category, Product
 
 class StaffCatalogTests(TestCase):
     def setUp(self):
-        staff = get_user_model().objects.create_user(email="staff@example.com", is_staff=True)
+        staff = get_user_model().objects.create_user(email=f"{uuid4()}@example.test", is_staff=True)
         self.client.force_login(staff)
 
     def fabric_details(self, category):
@@ -56,6 +57,49 @@ class StaffCatalogTests(TestCase):
         self.assertContains(self.client.get(fabrics, {"q": "cotton-01", "status": "draft"}), "Cotton roll")
         self.assertNotContains(self.client.get(fabrics, {"q": "cotton-01", "status": "published"}), "Cotton roll")
 
+    def test_category_cover_can_be_displayed_replaced_and_cleared(self):
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            storefront = reverse("catalog:storefront")
+            categories = reverse("dashboard:categories")
+            data = {"name": "Cotton", "slug": "cotton", "is_active": "on"}
+            photo = BytesIO()
+            Image.new("RGB", (40, 20), "green").save(photo, format="PNG")
+
+            self.assertRedirects(self.client.post(reverse("dashboard:category_add"), {
+                **data, "cover_image": SimpleUploadedFile("cover.png", photo.getvalue()),
+            }), categories)
+            category = Category.objects.get(slug="cotton")
+            original = category.cover_image
+            edit = reverse("dashboard:category_edit", args=[category.pk])
+            self.assertContains(self.client.get(categories), original.url)
+            self.assertContains(self.client.get(storefront), original.url)
+
+            invalid = SimpleUploadedFile("cover.png", b"invalid")
+            self.assertContains(self.client.post(edit, {**data, "cover_image": invalid}), "Upload a valid image")
+            self.assertRedirects(self.client.post(edit, data), categories)
+            category.refresh_from_db()
+            self.assertEqual(category.cover_image, original)
+
+            with self.captureOnCommitCallbacks(execute=True):
+                self.assertRedirects(self.client.post(edit, {
+                    **data, "cover_image": SimpleUploadedFile("replacement.png", photo.getvalue()),
+                }), categories)
+            category.refresh_from_db()
+            replacement = category.cover_image
+            self.assertNotEqual(replacement, original)
+            self.assertFalse(original.storage.exists(original.name))
+            self.assertContains(self.client.get(storefront), replacement.url)
+
+            self.assertRedirects(self.client.post(edit, {**data, "is_active": ""}), categories)
+            self.assertNotContains(self.client.get(storefront), replacement.url)
+            self.assertContains(self.client.get(categories), replacement.url)
+
+            with self.captureOnCommitCallbacks(execute=True):
+                self.assertRedirects(self.client.post(edit, {**data, "cover_image-clear": "on"}), categories)
+            category.refresh_from_db()
+            self.assertFalse(category.cover_image)
+            self.assertFalse(replacement.storage.exists(replacement.name))
+
     def test_staff_can_add_and_remove_swatches(self):
         category = Category.objects.create(name="Cotton", slug="cotton")
         details = self.fabric_details(category)
@@ -79,6 +123,7 @@ class StaffCatalogTests(TestCase):
             self.assertEqual(product.images.count(), 2)
             swatch = product.images.first()
             self.assertTrue(swatch.file.storage.exists(swatch.file.name))
+            self.assertContains(self.client.get(reverse("dashboard:products")), swatch.file.url)
 
             edit = reverse("dashboard:product_edit", args=[product.pk])
             remove = reverse("dashboard:remove_image", args=[product.pk, swatch.pk])

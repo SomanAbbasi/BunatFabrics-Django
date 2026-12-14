@@ -13,8 +13,8 @@ class DashboardTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         users = get_user_model().objects
-        cls.staff = users.create_user(email="staff@example.com", is_staff=True, first_name="Staff")
-        cls.customer = users.create_user(email="buyer@example.com", first_name="Buyer")
+        cls.staff = users.create_user(email=f"{uuid4()}@example.test", is_staff=True, first_name="Staff")
+        cls.customer = users.create_user(email=f"{uuid4()}@example.test", first_name="Buyer")
         cls.order = Order.objects.create(
             customer=cls.customer, checkout_key=uuid4(), delivery_name="Fabric Buyer",
             phone="03001234567", address="Street 5, Area 10", city="Karachi", payment_method=Order.Payment.BANK,

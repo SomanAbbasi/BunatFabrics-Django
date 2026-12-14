@@ -16,21 +16,21 @@ from .models import User
 from .security_views import send_email_confirmation
 
 
-def next_page(request, fallback):
+def next_page(request):
     target = request.POST.get("next", request.GET.get("next", ""))
     if not target.startswith("/") or not url_has_allowed_host_and_scheme(target, {request.get_host()}, request.is_secure()):
-        return fallback
+        return ""
     auth_paths = {reverse(f"accounts:{name}") for name in ("login", "signup", "logout")}
-    return fallback if urlsplit(target).path in auth_paths else target
+    return "" if urlsplit(target).path in auth_paths else target
 
 
 @never_cache
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def signup(request):
+    target = next_page(request)
     if request.user.is_authenticated:
-        return redirect(next_page(request, account_home(request.user)))
-    target = next_page(request, "")
+        return redirect(target or account_home(request.user))
     form = SignupForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
         try:
@@ -52,15 +52,16 @@ def account_home(user):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def sign_in(request):
+    target = next_page(request)
     if request.user.is_authenticated:
-        return redirect(next_page(request, account_home(request.user)))
+        return redirect(target or account_home(request.user))
     form = LoginForm(request, request.POST if request.method == "POST" else None)
     if form.is_valid():
         user = form.get_user()
         login(request, user)
-        return redirect(next_page(request, account_home(user)))
+        return redirect(target or account_home(user))
     return render(request, "accounts/form.html", {
-        "form": form, "title": "Sign in", "next": next_page(request, ""),
+        "form": form, "title": "Sign in", "next": target,
     })
 
 

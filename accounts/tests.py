@@ -1,4 +1,5 @@
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -8,9 +9,11 @@ from django.urls import reverse
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class AccountTests(TestCase):
+    password = "example-password-1"
+
     def setUp(self):
         self.user = get_user_model().objects.create_user(
-            email="first@example.com", first_name="Buyer", password="example-password-1",
+            email=f"{uuid4()}@example.test", first_name="Buyer", password=self.password,
         )
 
     def emailed_link(self):
@@ -19,16 +22,18 @@ class AccountTests(TestCase):
     def test_email_change_requires_confirmation_and_link_is_single_use(self):
         self.client.force_login(self.user)
         settings = reverse("accounts:profile")
+        original_email = self.user.email
+        new_email = f"{uuid4()}@example.test"
         self.assertRedirects(self.client.post(settings, {
-            "first_name": "Buyer", "email": "new@example.com", "current_password": "example-password-1",
+            "first_name": "Buyer", "email": new_email, "current_password": self.password,
         }), settings)
         self.user.refresh_from_db()
-        self.assertEqual(self.user.email, "first@example.com")
+        self.assertEqual(self.user.email, original_email)
         confirmation = urlsplit(self.emailed_link()).path
         self.assertContains(self.client.get(confirmation), "Confirm email address")
         self.assertRedirects(self.client.post(confirmation), settings)
         self.user.refresh_from_db()
-        self.assertEqual(self.user.email, "new@example.com")
+        self.assertEqual(self.user.email, new_email)
         self.assertEqual(self.client.post(confirmation).status_code, 404)
 
     def test_password_reset_invalidates_token(self):
@@ -51,7 +56,7 @@ class AccountTests(TestCase):
         session["cart"] = {"12": 2}
         session.save()
         response = self.client.post(reverse("accounts:signup"), {
-            "first_name": "Fabric Buyer", "email": "signup@example.com",
+            "first_name": "Fabric Buyer", "email": f"{uuid4()}@example.test",
             "password1": "signup-password-456", "password2": "signup-password-456", "next": checkout,
         })
         self.assertRedirects(response, checkout, fetch_redirect_response=False)
@@ -69,13 +74,13 @@ class AccountTests(TestCase):
             "username": self.user.email, "password": "incorrect",
         }), "The email or password is incorrect.")
         self.assertRedirects(self.client.post(endpoint, {
-            "username": self.user.email, "password": "example-password-1", "next": "//example.net/",
+            "username": self.user.email, "password": self.password, "next": "//example.net/",
         }), reverse("catalog:storefront"))
         self.client.logout()
         self.user.is_staff = True
         self.user.save(update_fields=["is_staff"])
         self.assertRedirects(self.client.post(endpoint, {
-            "username": self.user.email, "password": "example-password-1",
+            "username": self.user.email, "password": self.password,
         }), reverse("dashboard:overview"))
 
     def test_expected_error_pages_keep_http_status(self):

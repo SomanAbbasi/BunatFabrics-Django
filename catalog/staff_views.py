@@ -20,7 +20,7 @@ from .models import Category, Product, ProductImage
 @require_safe
 def category_list(request):
     require_staff(request.user)
-    categories = Category.objects.annotate(product_count=Count("products"))
+    categories = Category.objects.annotate(product_count=Count("products")).order_by("name", "pk")
     page = Paginator(categories, 20).get_page(request.GET.get("page"))
     return render(request, "dashboard/categories.html", {"page": page})
 
@@ -30,18 +30,24 @@ def category_list(request):
 def category_edit(request, pk=None):
     require_staff(request.user)
     category = get_object_or_404(Category, pk=pk) if pk is not None else None
-    form = CategoryForm(request.POST if request.method == "POST" else None, instance=category)
+    cover_url = category.cover_image.url if category and category.cover_image else ""
+    if request.method == "POST":
+        form = CategoryForm(request.POST, request.FILES, instance=category)
+    else:
+        form = CategoryForm(instance=category)
     if form.is_valid():
         try:
-            form.save()
+            save_category(form)
         except IntegrityError:
             form.add_error(None, "That category name or slug is already in use.")
+        except OSError:
+            form.add_error("cover_image", "Could not save the cover image. Try again.")
         else:
             messages.success(request, "Category saved.")
             return redirect("dashboard:categories")
 
     return render(request, "dashboard/catalog_form.html", {
-        "form": form, "title": "Edit category" if category else "Add category",
+        "form": form, "cover_url": cover_url, "title": "Edit category" if category else "Add category",
         "back_url": "dashboard:categories",
     })
 
@@ -51,7 +57,7 @@ def category_edit(request, pk=None):
 def product_list(request):
     require_staff(request.user)
     filters = ProductFilters(request.GET)
-    products = Product.objects.select_related("category").order_by("-pk")
+    products = Product.objects.select_related("category").prefetch_related("images").order_by("-pk")
     if filters.is_valid():
         query = filters.cleaned_data["q"]
         status = filters.cleaned_data["status"]
@@ -114,6 +120,32 @@ def remove_image(request, pk, image_pk):
         transaction.on_commit(delete_uploaded_file, robust=True)
     messages.success(request, "Swatch removed.")
     return redirect("dashboard:product_edit", pk=pk)
+
+
+def save_category(form):
+    category = form.save(commit=False)
+    previous_image = ""
+    uploaded_image = ""
+    try:
+        with transaction.atomic():
+            if category.pk:
+                previous_image = get_object_or_404(Category, pk=category.pk).cover_image.name
+            if "cover_image" not in form.changed_data:
+                category.cover_image = previous_image
+            else:
+                cover = form.cleaned_data["cover_image"]
+                if cover:
+                    extension = IMAGE_EXTENSIONS[cover.image.format]
+                    category.cover_image.save(f"{uuid4().hex}.{extension}", cover, save=False)
+                    uploaded_image = category.cover_image.name
+            category.save()
+            if previous_image and previous_image != category.cover_image.name:
+                transaction.on_commit(lambda: default_storage.delete(previous_image), robust=True)
+    except Exception:
+        if uploaded_image:
+            default_storage.delete(uploaded_image)
+        category.cover_image = previous_image
+        raise
 
 
 def save_product(form):

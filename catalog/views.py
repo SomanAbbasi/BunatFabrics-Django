@@ -4,7 +4,7 @@ from django.views.decorators.http import require_safe
 
 from orders.forms import QuantityForm
 
-from .models import published_products
+from .models import Category, published_products
 
 
 @require_safe
@@ -20,22 +20,21 @@ def storefront(request):
         )
 
     products = products.order_by("category__name", "category_id", "title", "pk")
-    products_by_category = {}
-    search_code = query.lower()
-    exact_category = None
-    for product in products:
-        category_products = products_by_category.setdefault(product.category, [])
-        if product.product_code.lower() == search_code:
-            category_products.insert(0, product)
-            exact_category = product.category
-        else:
-            category_products.append(product)
+    if query:
+        # Put an exact code match first and keep the other results in their usual order.
+        search_code = query.lower()
+        products = sorted(products, key=lambda product: product.product_code.lower() != search_code)
 
-    # An exact code match puts its category first.
-    groups = []
-    if exact_category is not None:
-        groups.append((exact_category, products_by_category.pop(exact_category)))
-    groups.extend(products_by_category.items())
+    products_by_category = {}
+    for product in products:
+        products_by_category.setdefault(product.category, []).append(product)
+
+    if not query:
+        for category in Category.objects.filter(is_active=True).exclude(cover_image=""):
+            products_by_category.setdefault(category, [])
+        groups = sorted(products_by_category.items(), key=lambda group: group[0].name)
+    else:
+        groups = list(products_by_category.items())
     return render(request, "catalog/index.html", {"groups": groups, "query": query})
 
 
