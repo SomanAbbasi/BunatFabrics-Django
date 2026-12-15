@@ -29,7 +29,7 @@
                 {% for product in products %}
                     <article class="product-card">
                         <a href="{% url 'catalog:product_detail' product.pk %}">
-                            {% with image=product.images.all.0 %}
+                            {% with image=product.card_image %}
                                 {% if image %}
                                     <img src="{{ image.file.url }}" alt="" loading="lazy" width="320" height="240">
                                 {% else %}

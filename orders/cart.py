@@ -32,7 +32,8 @@ def clear_cart(session):
 
 def cart_lines(session, remove_unavailable=False):
     cart = read_cart(session)
-    products = published_products().in_bulk(cart.keys())
+    available_products = published_products().filter(pk__in=cart)
+    products = {product.pk: product for product in available_products}
     lines = []
     for product_id, quantity in cart.items():
         product = products.get(int(product_id))

@@ -1,44 +1,62 @@
-from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_safe
+from django.shortcuts import render
+from django.views import View
+from django.views.generic import DetailView
 
+from config.search import search_fields
 from orders.forms import QuantityForm
 
-from .models import Category, published_products
+from .models import Category, ProductImage, published_products
 
 
-@require_safe
-def storefront(request):
-    query = request.GET.get("q", "").strip()[:100]
-    products = published_products().select_related("category").prefetch_related("images")
-    for term in query.split():
-        products = products.filter(
-            Q(title__icontains=term)
-            | Q(product_code__icontains=term)
-            | Q(composition__icontains=term)
-            | Q(category__name__icontains=term)
-        )
+class StorefrontView(View):
+    http_method_names = ["get", "head"]
 
-    products = products.order_by("category__name", "category_id", "title", "pk")
-    if query:
-        # Put an exact code match first and keep the other results in their usual order.
-        search_code = query.lower()
-        products = sorted(products, key=lambda product: product.product_code.lower() != search_code)
+    def get(self, request):
+        query = request.GET.get("q", "").strip()[:100]
+        products = self.find_products(query)
+        categories = {category.pk: category for category in Category.objects.filter(is_active=True)}
+        first_images = {}
+        for image in ProductImage.objects.filter(product_id__in=[product.pk for product in products]):
+            first_images.setdefault(image.product_id, image)
 
-    products_by_category = {}
-    for product in products:
-        products_by_category.setdefault(product.category, []).append(product)
+        products_by_category = {}
+        for product in products:
+            product.card_image = first_images.get(product.pk)
+            category = categories.get(product.category_id)
+            if category is not None:
+                products_by_category.setdefault(category, []).append(product)
 
-    if not query:
-        for category in Category.objects.filter(is_active=True).exclude(cover_image=""):
-            products_by_category.setdefault(category, [])
-        groups = sorted(products_by_category.items(), key=lambda group: group[0].name)
-    else:
-        groups = list(products_by_category.items())
-    return render(request, "catalog/index.html", {"groups": groups, "query": query})
+        if query:
+            groups = list(products_by_category.items())
+        else:
+            for category in categories.values():
+                if category.cover_image:
+                    products_by_category.setdefault(category, [])
+            groups = sorted(products_by_category.items(), key=lambda group: group[0].name)
+        return render(request, "catalog/index.html", {"groups": groups, "query": query})
+
+    def find_products(self, query):
+        products = published_products().order_by("category__name", "category_id", "title", "pk")
+        fields = ("title", "product_code", "composition", "category__name")
+        for term in query.split():
+            matching_ids = search_fields(products, term, fields)
+            products = products.filter(pk__in=matching_ids)
+
+        if query:
+            search_code = query.lower()
+            return sorted(products, key=lambda product: product.product_code.lower() != search_code)
+        return list(products)
 
 
-@require_safe
-def product_detail(request, pk):
-    product = get_object_or_404(published_products().select_related("category").prefetch_related("images"), pk=pk)
-    return render(request, "catalog/product.html", {"product": product, "quantity_form": QuantityForm()})
+class ProductDetailView(DetailView):
+    http_method_names = ["get", "head"]
+    template_name = "catalog/product.html"
+    context_object_name = "product"
+
+    def get_queryset(self):
+        return published_products()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["quantity_form"] = QuantityForm()
+        return context
