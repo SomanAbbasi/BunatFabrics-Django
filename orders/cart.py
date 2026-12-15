@@ -55,10 +55,12 @@ def subtotal(lines):
 
 
 def quote_for(lines):
-    # The signature lets checkout detect changes to the prices or quantities shown.
-    prices = []
+    # Ask the customer to review checkout again if the fabric or price changes.
+    details = []
     for line in lines:
         product = line["product"]
         quantity = line["quantity"]
-        prices.append(f"{product.pk}:{product.price_pkr}:{product.unit}:{quantity}")
-    return salted_hmac("orders.checkout-quote", "|".join(prices), algorithm="sha256").hexdigest()
+        details.append(
+            f"{product.pk}:{product.product_code}:{product.title}:{product.price_pkr}:{product.unit}:{quantity}"
+        )
+    return salted_hmac("orders.checkout-quote", "|".join(details), algorithm="sha256").hexdigest()

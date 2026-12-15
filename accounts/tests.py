@@ -36,6 +36,17 @@ class AccountTests(TestCase):
         self.assertEqual(self.user.email, new_email)
         self.assertEqual(self.client.post(confirmation).status_code, 404)
 
+    def test_profile_accepts_spaces_at_the_edges_of_a_password(self):
+        password = "  example-password-1  "
+        self.user.set_password(password)
+        self.user.save()
+        self.client.force_login(self.user)
+        self.client.post(reverse("accounts:profile"), {
+            "first_name": "New Name", "email": self.user.email, "current_password": password,
+        })
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "New Name")
+
     def test_password_reset_invalidates_token(self):
         self.assertRedirects(self.client.post(reverse("accounts:forgot_password"), {
             "email": self.user.email,

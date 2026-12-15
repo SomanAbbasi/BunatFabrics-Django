@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "accounts",
     "catalog",
     "orders",
+    "dashboard",
 ]
 
 MIDDLEWARE = [
@@ -71,6 +72,7 @@ TIME_ZONE = "Asia/Karachi"
 USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
 
