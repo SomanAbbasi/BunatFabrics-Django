@@ -39,6 +39,7 @@ class ProfileForm(forms.Form):
     first_name = forms.CharField(label="Name", max_length=150)
     email = forms.EmailField(label="Email address", max_length=254)
     current_password = forms.CharField(
+        strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})
     )
 

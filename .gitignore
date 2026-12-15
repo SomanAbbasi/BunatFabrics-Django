@@ -5,3 +5,7 @@ __pycache__/
 .env
 media/
 staticfiles/
+
+# Local study notes and guides
+*.md
+!/README.md

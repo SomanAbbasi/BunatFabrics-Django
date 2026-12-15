@@ -16,7 +16,7 @@
         <h2>Order summary</h2>
         <ul class="plain-list">
             {% for line in lines %}
-                <li><strong>{{ line.product.title }}</strong><br>{{ line.quantity }} {{ line.product.unit }} · PKR {{ line.total|floatformat:2 }}</li>
+                <li><strong>{{ line.product.title }}</strong> <span class="muted">{{ line.product.product_code }}</span><br>{{ line.quantity }} {{ line.product.unit }} · PKR {{ line.total|floatformat:2 }}</li>
             {% endfor %}
         </ul>
         <strong>Subtotal · PKR {{ subtotal|floatformat:2 }}</strong>
